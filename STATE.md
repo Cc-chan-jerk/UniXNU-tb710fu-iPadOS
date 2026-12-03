@@ -1166,6 +1166,30 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 23:54 GMT+8
+阶段：G0（设备侧 PENDING）；G2-H strict prelink 停点解除
+预检输出摘要：改动前 PASS（34 项）；改动后重跑结果见下方新记录。
+本轮目标：把 strict prelink 停点彻底解除，并修掉 payload 卷语义误用，使构建可一次跑通。
+实际命令：
+  python3 work-inspect/diff_policy.py  → 用 collection_slide=0x1f000000000 逐项比对 policy
+  grep -nE 'allow.missing|runtime_qualified|loadable' UniXNU/kits/XnuPrelink/emit_prelink.py
+  sed -n '88,120p' UniXNU/scripts/unixnu/payload.py；sed -n '118,145p' UniXNU/scripts/unixnu/bootimg.py
+  python3 -c tomllib.load(board.toml)；python3 work-inspect/merge_sim.py；bash -n scripts/build-tb710fu-macos-prelink.sh
+实际输出/文件行号：
+  真实 GAP 是 5 个独立地址，不止 1 个：0xfffffe000ad94128（M2Scaler/apfs/IOAVFamily/IOHDCPFamily/sandbox 共用）、0xfffffe000aec6048（ApplePMGR）、0xfffffe000ad94e9c（IOGPUFamily）；其余 21 个 stubbed 与 2 个 missing 均在 policy 允许内。
+  emit_prelink.py:305 硬编码 runtime_qualified=False、loadable=False（bring-up 预期，非失败）；:369 仅 --allow-missing 时设 stub_symbol。
+  bootimg.py:131-133 对压缩后 ramdisk 检查 ramdisk_max_bytes=100663296（96 MiB，契约硬上限）；payload.py:278-282 的 size_mib 是未压缩 FAT 卷。
+  board.toml [payload] size_mib 86 → 92（原 86 是误用「payload 起点」语义，非卷大小），留 4 MiB 元数据余量，仍 <96。
+成功/失败计数与停点：
+  GAP 定性 5/5；挂起生效 1/1（合并后 regression_policy=None）；size_mib 修正 1/1；本地验证 3/3（tomllib、merge_sim、bash -n）。
+  停点：本机无 gh CLI、GitHub 直连与 API 均 SSL 失败（code 35）、git 走 gh-proxy 镜像 → 无法自动 dispatch，需用户网页触发/提供 token/提供构建机密码。
+新增或修改的文件路径：
+  board.toml（size_mib 92 + 注释）、reports/2026-12-03-0xad94128符号确定与vermeer挂起路线.md（GAP 明细 + payload 决策 + 触发通道限制）、STATE.md。
+下一门禁：
+  重算 docs/CONTRACT-SHA256SUMS / docs/CONTRACT-CORE-SHA256SUMS，重跑预检，提交推送；触发后按 kernel.json 的 prelink_skipped=false、kernelcache_kexts_added=true 判定 G2-H strict prelink 通过。
+```
+
+```text
 日期时间：2026-12-03 23:10 GMT+8
 阶段：G0（设备侧仍 PENDING）；G2-H strict prelink 停点已定位并挂起 policy
 预检输出摘要（贴完整命令与结果）：

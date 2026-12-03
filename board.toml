@@ -134,7 +134,13 @@ BUILDID_STRING = "tb710fu-ipados27-research"
 
 [payload]
 volume = "TB710FUESP"
-size_mib = 86
+# Contract: vendor_boot ramdisk hard limit 96 MiB ([bootimg.image] ramdisk_max_bytes
+# = 100663296, checked on the compressed ramdisk in bootimg.py:131-133). This value
+# is the uncompressed payload FAT volume, which must hold kernel.macho (24.2 MiB),
+# the ADT sidecar, the trust cache, the GPU addon, the vroot policies and the Data
+# seed. 92 MiB leaves 4 MiB for FAT metadata and stays under the 96 MiB limit; when
+# the real file set does not fit, payload.py:281 reports the exact MiB needed.
+size_mib = 92
 root_policies = "{tree}/build/sheng-source-storage/root-policies.bin"
 loader = "firmware"
 title = "Boot"
