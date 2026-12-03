@@ -184,19 +184,19 @@ def main() -> None:
     archive = out / 'libTb710fuA750.a'
     archive.unlink(missing_ok=True)
 
-    # 1. Build official staged AGXAccelerator against macOS 27.3 26C5035r IOAccelerator ABI.
+    # 1. Build official staged AGXAccelerator against the 24A446 IOAcceleratorES ABI.
     ensure_symlink(tree / 'drivers/Adreno740', framework / 'drivers/Adreno740')
     ensure_symlink(tree / 'drivers/AdrenoMetal', framework / 'drivers/AdrenoMetal')
-    plan_src = framework / 'scripts/data/ioaccelerator-base-abi-26C5035r.json'
-    plan_dst = tree / 'build/gpu-analysis/ioaccelerator-base-abi-26C5035r.json'
+    plan_src = framework / 'scripts/data/ioaccelerator-base-abi-24A446.json'
+    plan_dst = tree / 'build/gpu-analysis/ioaccelerator-base-abi-24A446.json'
     plan_dst.parent.mkdir(parents=True, exist_ok=True)
     plan_dst.write_bytes(plan_src.read_bytes())
     accel_env = dict(os.environ)
     accel_env.update({
         'UNIXNU_XNU_ARCH': 'arm64e',
         'UNIXNU_IOS_VERSION': '27.0',
-        'UNIXNU_XNU_TARGET': 'macosx',
-        'UNIXNU_IPSW_BUILD': '26C5035r',
+        'UNIXNU_XNU_TARGET': 'ios',
+        'UNIXNU_IPSW_BUILD': '24A446',
     })
     subprocess.run([sys.executable, str(tree / 'scripts/build-adreno740-accelerator.py')],
                    cwd=tree, env=accel_env, check=True)
