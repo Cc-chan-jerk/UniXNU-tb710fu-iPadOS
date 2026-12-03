@@ -572,6 +572,34 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 13:05 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 内核编译继续推进
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项），完整输出见本文件 12:29 预检记录。
+本轮目标：解除 G2-H 的 macOS 上游锁冲突，改用 iPadOS 27 archive 配方，并继续推进编译。
+实际命令：
+  完整读取 AGENTS.md、docs/EXECUTION_CONTRACT.md、方案 v2、reports/ 6 份复核报告、STATE.md；运行完整预检。
+  写 reports/2026-12-03-iPadOS27上游锁与archive重锁复核.md；重锁 upstream.lock.json 到 UniXNU@137740473de6ce9026484f69eb3c5d1703cf77ee、ipados-27.0.1-24A446、24A446 kernelcache SHA 38e6d9fa…、XnuPrelink 34c80648…、DarwinBoot 98f528dd…。
+  board.toml 替换 macOS source-storage/display archive 为 build-tb710fu-ipados-source-storage.py 与 build-gop-legacy-display-27.py；payload.root_policies 改 build/sheng-source-storage/root-policies.bin；defconfig EXTRA_LD_ARCHIVES 同步改 libShengSourceStorage.a 与 libNativeLegacyDisplay.late.a。
+  恢复 pinned ShengUfs 源 31 个文件（feed HEAD 99d8bcd3…）；构建侧 wrapper 链接 device/package 为 tree/kits/sheng，链接框架 kits/VerifiedRoot 与 drivers/VirtioMmioBlock。
+  同步并逐字段复验 iPadOS OS/SystemOS 的 manifest.header.bin、trusted-key.bin、verification.json；owner key SHA-256 73090c0a…945，header image SHA/UUID 与 profile 一致。
+  status --json：patch_count=87、archives=17；package.sh --check --no-deps --os 27 RC=0。
+  逐段 timeout 280 重跑 unixnu kernel：framework 锁冲突消失；archive 09 通过；archive 10 生成 3 个对象。
+  删除旧 17.0 bootstrap 对象并强制重跑；实读 IOPlatformExpert.cpo / startup.o 的 minos=0x1b0000，link.filelist=197377 B。
+实际输出/文件行号：
+  reports/2026-12-03-iPadOS27上游锁与archive重锁复核.md 记录锁消费者、root policy 复验、旧对象部署版本与当前停点。
+  最新失败原文：archive-10 调 build-sheng-source-drivers.py 报 `<device>/drivers/ShengHidInput/NativeHidInput.cpp` 不存在。
+  scripts/build-sheng-source-drivers.py:142-153 列出 ShengUfs / ShengHidInput / ShengInputTransport 所需源码；scripts/build-gop-legacy-display-27.py:523-529,578,727 还要求 Ath12kWifi / QcaBluetooth / QcomDwc3 / QcomIris。
+成功/失败计数与停点：
+  契约预检 34/34、status 1/1、package.sh --check 1/1、root policy 预检 1/1、archive 01-09 9/9 通过；部署版本断言已消除。
+  当前停点：archive 10 缺 ShengHidInput 等 sheng 驱动源码；未产出 kernel.macho，未完成 strict prelink，未标 G2 PASS。
+新增或修改的文件路径：
+  upstream.lock.json、board.toml、configs/tb710fu_ipados27_defconfig、scripts/build-tb710fu-ipados-source-storage.py、drivers/ShengUfs/**、scripts/policies/ipados-27.0.1-24A446/{OS,SystemOS}/**、reports/2026-12-03-iPadOS27上游锁与archive重锁复核.md、STATE.md。
+下一门禁：
+  从 pinned gitlink 恢复 ShengHidInput / ShengNovatekTouch / QcomGeniSpi / Ath12kWifi / QcaBluetooth / QcomDwc3 等源码到目标仓并按 SHA 核对；重跑同一 kernel 命令直到 archive 全通过，再进入 strict prelink。真机仍用于 G0-D/G4/G5/G6。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：

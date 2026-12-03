@@ -43,23 +43,48 @@ RamBlock                  00a6e5dd6bb1709e817e13daec7986308cfb6d0f
 - 实跑发现框架 recipe 还要求 `drivers/ShengUfs/NativeUfs.cpp`、`tree/kits/VerifiedRoot/include` 与 `tree/drivers/VirtioMmioBlock`。已从 `UniXNU/out/feeds/ShengUfs-38c19c2b`（HEAD `99d8bcd3e43dd24fc3c8437c67b5d4cc71ab94d0`）恢复 31 个 ShengUfs 源文件到目标仓 `drivers/ShengUfs/`；包装器按 `components.toml` 的真实框架路径为后两个目录建立只读链接。未改框架源码。
 - `upstream.lock.json` 改为本目标的 framework/profile/kernelcache 与当前 gitlink 值；不再携带 macOS 27.3 的 `26C5035r` kernelcache 与 `macos-27.3-26C5035r` profile。
 
-## 仍然缺的真实输入
+## 已核验的策略输入
 
-`scripts/policies/ipados-27.0.1-24A446/{OS,SystemOS}/` 目前只有 `verification.json`，没有 `manifest.header.bin` 与 `trusted-key.bin`。`UniXNU/scripts/make-root-policies.py:32-78` 说明这两个文件必须由实际 OS/SystemOS 原始镜像、owner key 与 C 校验器生成；`scripts/build-sheng-source-storage.py:124-153` 会逐字段核对签名、UUID、image SHA、generation 与 verification 记录。
+重跑后 root policy preflight 输出 `root policies: 2 windows - matching owner key, UUIDs and verified image records`，archive 09 已通过。构建机 `scripts/policies/ipados-27.0.1-24A446/{OS,SystemOS}/` 实有 `manifest.header.bin`、`trusted-key.bin`、`verification.json`；已同步回目标仓。
 
-`unixnu ipsw info -D . --os 27` 实读窗口大小：
+本地逐字段复验：
 
 ```text
-OS               043-68950-668.dmg.aea   8,254,390,272 B
-Cryptex1,SystemOS 043-69086-713.dmg.aea  2,348,810,240 B
+OS        header 544 B, magic VROOT01, image_sha256 8a12cdad…739, uuid 2F8E6EED-…A2DD4
+SystemOS  header 544 B, magic VROOT01, image_sha256 d5b4873d…4cdb4a, uuid F914C62A-…C339A
+owner key SHA-256 73090c0a8fb76a83742486247e32ab2f77dc781723c8f798a7c1e73836c45945
 ```
 
-这两份 AEA DMG 尚未解密/提取，也没有生成 `*.vroot` hash tables。按 `make-root-policies.py` 生成 signed headers 之前，不能生成可信的 `root-policies.bin`。
+两份 header 的 image SHA、UUID、key SHA 均与各自 `verification.json` 一致；`root_policies.validate` 也要求 `real_c_signature_and_block_verification=true`、`original_image_modified=false`、block count 与 image bytes 一致。没有用 macOS 26C5035r 策略顶替，也没有改成弱校验。
+
+## 当前编译停点
+
+补齐 `tree/kits/sheng` 后曾出现部署版本断言：
+
+```text
+Kernel compilation recipe: deployment (2, 1114112), expected (2, 1769472)
+```
+
+实读旧 bootstrap 对象 `IOPlatformExpert.cpo` 与 `startup.o` 的 `LC_BUILD_VERSION` 均为 `0x110000`（iOS 17.0），而 `kernel_target.py` 按 `UNIXNU_IOS_VERSION=27.0` 期望 `0x1b0000`。已删除 resolved tree 的 `build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837` 生成对象并强制重跑 bootstrap；复验结果：
+
+```text
+IOPlatformExpert.cpo  LC_BUILD_VERSION minos=0x1b0000
+startup.o             LC_BUILD_VERSION minos=0x1b0000
+link.filelist         197,377 B
+```
+
+没有改 `kernel_target.py` 放宽断言，也没有 patch Mach-O load command。重跑后部署断言消失，archive 09 通过，archive 10 已生成 `NativeLegacyDisplay`、`AppleKeyStoreState`、`NativeGOPPresenter` 对象，随后停在：
+
+```text
+NativeHidInput.cpp: compile failed
+clang-24: error: no such file or directory:
+  <device>/drivers/ShengHidInput/NativeHidInput.cpp
+```
 
 ## 下一步
 
-1. 用 Apple IPSW 工具链按 `ipsw info` 给出的路径提取并解密 OS / SystemOS 原始镜像；保持镜像 SHA 与 profile `:123-126` 一致。
-2. 运行 `make-root-policies.py --tree <resolved tree> --output scripts/policies/ipados-27.0.1-24A446 --window OS=<image>:<uuid> --window SystemOS=<image>:<uuid>`，生成两份 `manifest.header.bin`、`trusted-key.bin` 与 `verification.json`，并把 `hashes.bin` 作为 `OS.vroot` / `SystemOS.vroot` 留到 G3。
-3. 重新跑 `unixnu kernel`，确认 source-storage 与 display archive 全通过；随后再执行 strict prelink 与 ABI 审计。
+1. 从 `UniXNU-sheng` 已初始化的子模块或 pinned gitlink 恢复 `drivers/ShengHidInput`、`drivers/ShengNovatekTouch`、`drivers/QcomGeniSpi`、`drivers/Ath12kWifi`、`drivers/QcaBluetooth`、`drivers/QcomDwc3` 等 iPadOS display recipe 所需源码到目标仓；逐目录核对 gitlink SHA，不复制 macOS 专属配置。
+2. 重跑同一 `unixnu kernel` 命令，确认 archive 10 及后续 archive 全部通过，再执行 strict prelink 与 ABI 审计。
+3. `*.vroot` hash tables 仍属于 G3 userdata 输入；当前 root policy header 已足够通过 G2-H 的 kernel archive 预检。
 
-当前不得用 macOS 26C5035r 的 `trusted-key.bin` / `manifest.header.bin` 顶替，也不得把 verification-only 目录改成弱校验。G2-H 仍未通过，G2 仍为 PENDING。
+G2-H 仍未通过，G2 仍为 PENDING。
