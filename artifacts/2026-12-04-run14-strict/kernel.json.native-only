@@ -1,0 +1,11 @@
+{
+  "mode": "native-only",
+  "format": "MH_EXECUTE",
+  "native": "/Users/runner/work/UniXNU-tb710fu-iPadOS/UniXNU-tb710fu-iPadOS/UniXNU/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27/tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf",
+  "native_sha256": "3371d1a2ea6ea9386aa09e0e72cc902ec7d78eb3853be41dd381f5bf480c9c43",
+  "candidate_sha256": "3371d1a2ea6ea9386aa09e0e72cc902ec7d78eb3853be41dd381f5bf480c9c43",
+  "candidate_bytes": 26023352,
+  "prelink_skipped": true,
+  "kernelcache_kexts_added": false,
+  "boot_verified": false
+}
