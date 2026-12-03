@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+// TB710FU macOS 27 OS services bootstrap: AppleKeyStoreState (aks=1 aks-sls=3)
+// plus IOCryptoAcceleratorFamily/IOAESAccelerator ABI probe for pl18 SoftwareAES.
+#include <IOKit/IOLib.h>
+#include <IOKit/IORegistryEntry.h>
+#include <IOKit/IOService.h>
+#include <libkern/OSKextLib.h>
+#include <mach/kmod.h>
+#include <pexpert/pexpert.h>
+
+extern kmod_info_t g_kernel_kmod_info;
+extern "C" void tb710fu_aks_meta_init(void) __asm__("__GLOBAL__sub_I_NativeKeyStoreEvents.cpp");
+extern "C" void tb710fu_aes_meta_init(void) __asm__("__GLOBAL__sub_I_NativeAES.cpp");
+extern "C" void tb710fu_battery_meta_init(void) __asm__("__GLOBAL__sub_I_Tb710fuBattery.cpp") __attribute__((weak_import));
+extern "C" void tb710fu_battery_start(void) __attribute__((weak_import));
+extern "C" void tb710fu_adsp_probe(void) __attribute__((weak_import));
+extern "C" void tb710fu_cpufreq_start(void) __attribute__((weak_import));
+extern "C" void tb710fu_ethernet_probe(void) __attribute__((weak_import));
+extern "C" void tb710fu_wifi_probe(void) __attribute__((weak_import));
+extern "C" void tb710fu_bluetooth_probe(void) __attribute__((weak_import));
+extern "C" IOService *native_keyevents_allocate(void);
+extern "C" IOService *native_aes_allocate(void);
+extern "C" void native_tb710fu_gop_display_start(void);
+/* Answered by CdcXnu.c: 1 when a CDC worker was queued for this boot and will
+ * start the display itself once its platform is live. Weak, so a build without
+ * that archive keeps the unconditional start below. */
+extern "C" int tb710fu_cdc_owns_display(void) __attribute__((weak_import));
+extern "C" int tb710fu_input_start(void) __attribute__((weak_import));
+extern "C" void tb710fu_a750_prepare_firmware(void) __attribute__((weak_import));
+extern "C" void tb710fu_a750_start(void) __attribute__((weak_import));
+extern "C" volatile uint32_t native_aes_kat_status;
+extern "C" volatile uint32_t native_aes_registered;
+extern "C" volatile uint32_t native_aes_interface_status;
+
+namespace {
+uint32_t gServicesStarted = 0;
+const OSMetaClass *gAesParent = nullptr;
+}
+
+extern "C" const OSMetaClass *native_tb710fu_aes_parent(void)
+{
+    if (!gAesParent) {
+        panic("TB710FU Services: IOAESAccelerator parent not resolved before NativeAES metaclass init");
+    }
+    return gAesParent;
+}
+
+extern "C" void native_tb710fu_services_start(void)
+{
+    if (__atomic_exchange_n(&gServicesStarted, 1u, __ATOMIC_ACQ_REL)) {
+        return;
+    }
+
+    /* Load IOCryptoAcceleratorFamily first so IOAESAccelerator metaclass is live. */
+    OSReturn aesLoad = OSKextLoadKextWithIdentifier("com.apple.iokit.IOCryptoAcceleratorFamily");
+    const OSSymbol *aesName = OSSymbol::withCString("IOAESAccelerator");
+    const OSMetaClass *aesMeta = aesName ? OSMetaClass::getMetaClassWithName(aesName) : nullptr;
+    if (aesName) {
+        aesName->release();
+    }
+    uint32_t aesSize = aesMeta ? aesMeta->getClassSize() : 0u;
+    printf("TB710FU Services: IOAESAccelerator load=%x meta=%p size=0x%x\n",
+           aesLoad, aesMeta, aesSize);
+    bool aesParentOk = (aesMeta != nullptr && aesSize == 0x120u);
+    if (aesParentOk) {
+        gAesParent = aesMeta;
+    }
+
+    void *handle = OSMetaClass::preModLoad(g_kernel_kmod_info.name);
+    if (!handle) {
+        printf("TB710FU Services: preModLoad failed\n");
+        return;
+    }
+    tb710fu_aks_meta_init();
+    if (aesParentOk) {
+        tb710fu_aes_meta_init();
+    }
+    if (tb710fu_battery_meta_init) {
+        tb710fu_battery_meta_init();
+    }
+    OSReturn status = OSMetaClass::postModLoad(handle);
+    if (status != kOSReturnSuccess) {
+        printf("TB710FU Services: postModLoad failed %x\n", status);
+        return;
+    }
+
+    OSDictionary *matching = IOService::serviceMatching("IOResources");
+    IOService *resources = matching ? IOService::waitForMatchingService(matching, 5000000000ULL) : nullptr;
+    if (matching) {
+        matching->release();
+    }
+    if (!resources) {
+        printf("TB710FU Services: IOResources unavailable\n");
+        return;
+    }
+
+    if (IOService *aks = native_keyevents_allocate()) {
+        const char *step = !aks->init() ? "init" : !aks->attach(resources) ? "attach" :
+                           !aks->start(resources) ? "start" : nullptr;
+        printf("TB710FU Services: AppleKeyStore %s\n", step ? step : "started");
+    } else {
+        printf("TB710FU Services: AppleKeyStore alloc failed\n");
+    }
+
+    if (aesParentOk) {
+        if (IOService *aes = native_aes_allocate()) {
+            const char *step = !aes->init() ? "init" : !aes->attach(resources) ? "attach" :
+                               !aes->start(resources) ? "start" : nullptr;
+            printf("TB710FU Services: SoftwareAES %s kat=%u reg=%u iface=%u\n",
+                   step ? step : "started",
+                   native_aes_kat_status, native_aes_registered, native_aes_interface_status);
+        } else {
+            printf("TB710FU Services: SoftwareAES alloc failed\n");
+        }
+    }
+
+    /* SM8650 4-domain CPU EPSS + L3 DVFS: lifts A720-high (cpu1/cpu2) out of the
+     * 499 MHz boot floor and scales dynamically with load and GPU frame activity. */
+    if (tb710fu_cpufreq_start) {
+        tb710fu_cpufreq_start();
+    }
+
+    /* Ethernet (en0): macOS IOTimeSyncFamily derives the TimeSync clock ID from an
+     * IOEthernetInterface MAC; without en0, clocksyncd never publishes a clock and
+     * WindowServer waits indefinitely on clocksyncd. Runs on its own worker thread. */
+    if (tb710fu_ethernet_probe) {
+        tb710fu_ethernet_probe();
+    }
+
+    /* WCN7850 Wi-Fi (wifi=1..5, default off): stage 1 powers the module, brings
+     * up PCIe0 link/PHY and reads 17cb:1107; stage 2 loads m3/amss through
+     * BHI/BHIe and enters MHI mission mode. Every stage fails closed, so an
+     * unset boot argument leaves the radio untouched. */
+    if (tb710fu_wifi_probe) {
+        tb710fu_wifi_probe();
+    }
+
+    /* WCN7850 Bluetooth (bt=1..4, default off): GENI HSUART on QUP2 SE6,
+     * QCA firmware download and a byte-level HCI service. bt=4 publishes the
+     * IOService only; no IOBluetoothHostController is attached. */
+    if (tb710fu_bluetooth_probe) {
+        tb710fu_bluetooth_probe();
+    }
+
+    if (tb710fu_input_start) {
+        tb710fu_input_start();
+    }
+
+    /* Extract and SHA-256 verify local A750 firmware from the NGPUADD2 RAM
+     * addon synchronously here in bsd_init(), BEFORE kern_exec.c calls
+     * native_gpu_addon_release() on first launchd execve. Hardware bring-up
+     * runs later in cdc_display_thread once COM5 is live and root has settled. */
+    if (tb710fu_a750_prepare_firmware) {
+        tb710fu_a750_prepare_firmware();
+    }
+
+    /* ADSP: reads adsp=1/2 boot-arg, pre-inflates adsp.mbn/adsp_dtb.mbn from the
+     * NGPUADD2 RAM addon before launchd exec releases it, and starts GLINK. Runs
+     * ahead of the battery so the PMIC GLINK channel can register before open. */
+    if (tb710fu_adsp_probe) {
+        tb710fu_adsp_probe();
+    }
+
+    /* Battery: reads battery=1 boot-arg and registers Tb710fuBattery (IOPMPowerSource)
+     * over the ADSP PMIC GLINK transport for lock-screen / menu-bar charge state. */
+    if (tb710fu_battery_start) {
+        tb710fu_battery_start();
+    }
+
+    /* Display bring-up used to run here unconditionally, about 1.5 s before the
+     * CDC worker reached platform-up: native-source-storage defers that worker by
+     * 1500 ms, and this function runs right after bsd_init's storage hook. A panic
+     * inside display bring-up then had no COM5 to report to - the panic loop
+     * returns immediately when the controller was never started - so the boot
+     * looked like a silent hang. The CDC worker now owns the call and runs it on
+     * its own display thread only after the DWC3 poll loop answers EP0, which is
+     * still far ahead of WindowServer. Nothing on a boot thread may start it. */
+    if (tb710fu_cdc_owns_display == NULL || tb710fu_cdc_owns_display() == 0) {
+        if (tb710fu_a750_start) {
+            tb710fu_a750_start();
+        }
+        native_tb710fu_gop_display_start();
+    } else {
+        printf("TB710FU Services: GopDisplay deferred to the CDC worker\n");
+    }
+
+    resources->release();
+}
+
+/* ---------------------------------------------------------------------------
+ * COM5 debug shell: ioreg <text>.
+ *
+ * Lives here because the registry plane is an IOKit symbol and this file is the
+ * one C++ translation unit in the boot set that already links IOKit. CdcXnu.c
+ * declares it weak, so a build without this archive answers "unavailable"
+ * instead of failing to link.
+ *
+ * Recursive iteration over gIOServicePlane, one line per matching service, in
+ * the same shape ioreg(8) prints: name, class, busy count, registration state.
+ * The output is deliberately capped: the ring that carries it to COM5 holds
+ * 64 KiB, and an unbounded dump would evict the transcripts around it.
+ * ------------------------------------------------------------------------- */
+namespace {
+
+bool ioreg_contains(const char *text, const char *needle)
+{
+    if (!text || !needle || !needle[0]) {
+        return false;
+    }
+    for (const char *start = text; *start; ++start) {
+        const char *t = start;
+        const char *n = needle;
+        while (*t && *n && *t == *n) {
+            ++t;
+            ++n;
+        }
+        if (!*n) {
+            return true;
+        }
+    }
+    return false;
+}
+
+}
+
+extern "C" void tb710fu_ioreg_dump(const char *filter)
+{
+    const unsigned limit = 64u;
+    unsigned visited = 0u, shown = 0u, skipped = 0u;
+    auto iterator = IORegistryIterator::iterateOver(gIOServicePlane,
+                                                   kIORegistryIterateRecursively);
+    if (!iterator) {
+        printf("TB710FU IOREG: iterator unavailable\n");
+        return;
+    }
+    printf("TB710FU IOREG: begin plane=IOService filter=%s\n",
+           filter && filter[0] ? filter : "*");
+    while (IORegistryEntry *entry = iterator->getNextObject()) {
+        ++visited;
+        const char *name = entry->getName();
+        const OSMetaClass *meta = entry->getMetaClass();
+        const char *className = meta ? meta->getClassName() : "?";
+        if (filter && filter[0] && !ioreg_contains(name, filter) &&
+            !ioreg_contains(className, filter)) {
+            continue;
+        }
+        if (shown >= limit) {
+            ++skipped;
+            continue;
+        }
+        IOService *service = OSDynamicCast(IOService, entry);
+        const IOOptionBits state = service ? service->getState() : 0u;
+        printf("TB710FU IOREG: %s class=%s busy=%u registered=%u state=%x\n",
+               name ? name : "?", className,
+               service ? (unsigned)service->getBusyState() : 0u,
+               (unsigned)((state & kIOServiceRegisteredState) != 0), (unsigned)state);
+        ++shown;
+    }
+    printf("TB710FU IOREG: end visited=%u shown=%u skipped=%u\n", visited, shown, skipped);
+#if !defined(IOKIT_ENABLE_SHARED_PTR)
+    /* Without shared pointers OSPtr is a raw pointer and the created iterator is
+     * owned by the caller; with them the local wrapper releases it. */
+    iterator->release();
+#endif
+}

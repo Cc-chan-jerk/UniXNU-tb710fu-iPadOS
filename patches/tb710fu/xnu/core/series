@@ -1,0 +1,13 @@
+# TB710FU iPadOS 27 core series.
+# macOS-only patches 0010-0013 and 0015 are deliberately excluded; see
+# reports/2026-12-03-方案v2独立复核.md P2-7.
+0001-tb710fu-gate-owner-authenticated-open.patch
+0002-tb710fu-gate-optional-exit-trace.patch
+0003-tb710fu-kernel-stack-alignment.patch
+0004-native-4k-bootstrap-pool-9g.patch
+0005-tb710fu-cdc-kernel-log-tap.patch
+0006-tb710fu-source-storage-start.patch
+0007-tb710fu-cdc-start.patch
+0008-tb710fu-prelink-overlap-no-hint.patch
+0009-tb710fu-smp-secondary-reset-vector.patch
+0014-tb710fu-panic-cdc-persist.patch

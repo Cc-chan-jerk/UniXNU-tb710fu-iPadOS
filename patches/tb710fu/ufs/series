@@ -1,0 +1,12 @@
+# TB710FU UFS / ShengUfs adapter series.
+# Only patch files present in this checkout are listed. README.md references
+# 0004/0005/0006/0009, but those files are not in the reference repository;
+# they must be recovered or rewritten before G2 builds the UFS archive.
+0001-sm8650-compatible.patch
+0002-transactional-handoff.patch
+0003-minimal-source-runtime.patch
+0007-quiescent-counter-spin.patch
+0008-runtime-root-partition.patch
+0010-event-driven-root-publication.patch
+0011-root-settle-and-stage.patch
+0012-tb710fu-dpu-scanout.patch

@@ -91,7 +91,7 @@
 | D5 | ADT 身份 | `model=iPad17,3`、`target-type=J820`、`compatible=J820AP`、`chip_id=8142`、`board_id=12` | 与官方 24A446 profile 一致；TB710FU 硬件身份留在 DTS/ADT 硬件节点 |
 | D6 | 内存窗口 | 先按 `0x140000000`，失败时按 DarwinBoot 日志修正 | 实测连续高段；sheng 的 4.75 GiB 值属另一台设备 |
 | D7 | Data 种子 | 首次构建用 `scripts/package.sh --os 27 --init-data` 生成；SHA-256 与 UUID 写入仓库记录，后续一律 `--data-ramdisk` 复用 | 官方 packaging 文档硬性要求；重新生成会丢失既有安装 |
-| D8 | `data_gib` | 验收式：`data_gib × 2^30 + OS/SystemOS 镜像尺寸 + 1 GiB 日志区 ≤ 本机实测 userdata 字节数`；sheng 的 215 GiB 与参考仓 214.71 GiB 均仅属 256 GB 样本，不作为本机假设 | 用户真机 128 GB；macOS 的 210 GiB 是为避开 36 MiB 重叠；iPadOS 只有两个 window，不能直接套用 |
+| D8 | `data_gib` | 该型号有 8+128/8+256/12+256 三种 SKU；采用**固定起点 5,105,064 + 保守窗口**，如 64 GiB Data。验收式：`data_gib × 2^30 + OS/SystemOS 镜像尺寸 + 1 GiB 日志区 ≤ 实际 userdata 字节数`。精确 GPT 读数用于核对与扩容，不是 G1 前置条件 | sheng 的 215 GiB 与参考仓 214.71 GiB 均属 256 GB 样本，不能整段照抄；保守窗口必须覆盖最小 SKU |
 | D9 | 驱动移植顺序 | 先 UFS/root → 显示/GPU → HID/触控 → USB CDC → 电池/背光 → Wi-Fi/BT/音频/相机 | 与官方 bring-up 7 阶段一致 |
 | D10 | 触控目标 | iPadOS 侧先做 Digitizer + Desktop Absolute Pointer 等价路径，再验多点与 Apple Pencil 协议 | macOS 仅单指已验；iPadOS 需要完整 HID 语义 |
 | D11 | App 运行 | 复用 sheng AppSync 机制（`appsync=1`）；`fairplayd.A2` 与 `adid` 保持禁用，FairPlay/加密 App 不在目标内 | sheng 已实机验证未签名 App 安装/启动/保留；`porting.toml:759` 记录两者同时启用会让 SpringBoard 起不来 |

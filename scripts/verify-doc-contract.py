@@ -166,7 +166,7 @@ def main() -> int:
 
     # 4. Document bodies still contain the 128 GB correction.
     plan_text = read(PLAN)
-    for needle in ["8 GB RAM + 128 GB UFS", "ipados-27.0.1-24A446", "本机实测"]:
+    for needle in ["8 GB RAM + 128 GB UFS", "ipados-27.0.1-24A446", "固定起点 5,105,064", "保守窗口"]:
         if needle not in plan_text:
             errors.append(f"方案正文缺少关键约束：{needle!r}")
         else:

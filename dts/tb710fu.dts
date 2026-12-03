@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+// TB710FU / SM8650Q-AB board tree for UniXNU iPadOS 27.
+// Six-core SKU: MPIDR 0x100 and 0x200 are absent (see docs/MEMORY_MAP_8GB.md).
+/dts-v1/;
+/include/ "sm8650.dtsi"
+
+/ {
+    model = "Lenovo Xiaoxin Pad Pro GT (TB710FU)";
+    compatible = "lenovo,tb710fu", "qcom,sm8650";
+    chassis-type = "tablet";
+
+    wlan {
+        compatible = "qcom,wcn7850";
+        unixnu,adt-name = "wlan";
+        status = "okay";
+    };
+
+    bluetooth {
+        device_type = "bluetooth";
+        compatible = "qcom,wcn7850-bt";
+        unixnu,adt-name = "bluetooth";
+        transport-encoding = <1>;
+        transport-speed = <3200000>;
+        status = "okay";
+    };
+
+    // Low DDR bank: 2 GiB at 0x80000000.
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0 0x80000000 0 0x80000000>;
+    };
+
+    // High DDR bank: 6 GiB at 0x880000000.
+    // DarwinBoot owns the contiguous 5 GiB run 0x8C0000000 + 0x140000000.
+    memory@880000000 {
+        device_type = "memory";
+        reg = <0x8 0x80000000 0x1 0x80000000>;
+    };
+
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+        splash_region: framebuffer@d5100000 {
+            label = "cont_splash_region";
+            reg = <0 0xd5100000 0 0x2b00000>;
+            no-map;
+        };
+    };
+};
+
+/delete-node/ &cpu1;
+/delete-node/ &cpu2;
+
+&cpu0 { unixnu,cluster-type = "E"; };
+&cpu3 { unixnu,cluster-type = "P"; };
+&cpu4 { unixnu,cluster-type = "P"; };
+&cpu5 { unixnu,cluster-type = "P"; };
+&cpu6 { unixnu,cluster-type = "P"; };
+&cpu7 { unixnu,cluster-type = "E"; };

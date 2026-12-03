@@ -40,9 +40,10 @@ python3 scripts/verify-doc-contract.py
 
 ## 3. 真机硬件与容量
 
-- 用户真机：**8 GB RAM + 128 GB UFS**。
+- 用户真机：**8 GB RAM + 128 GB UFS**。该型号存在 8+128、8+256、12+256 三种 SKU；移植不能只服务单一容量。
 - 参考仓 `USERDATA_BUILD.md:45-55` 的 `5105064..61390842 / 214.71 GiB` 是 256 GB 样本；`01` 文档与 `tb710fu-hyperos/docs/boot-chain.md:5` 的“256 GB”同样是样本，不是用户设备事实。
-- 本机 UFS 几何未实测前，禁止写 `board.toml` 的 `[userdata]`，禁止生成 `data.dbr`。
+- 原厂刷机规则已证明 userdata 起点固定为 `5,105,064`，结束位为 `NUM_DISK_SECTORS-6`。因此允许 G1/G2/G3 使用“固定起点 + 保守窗口”，例如 64 GiB Data；验收式：`data_gib×2^30 + OS/SystemOS 镜像 + 1 GiB 日志区 ≤ 实际 userdata 字节数`。
+- 精确 GPT 实测用于核对窗口是否越界、核对实际可用容量和后续扩容，不是 G1 的前置条件；未实测前禁止把窗口设到 `NUM_DISK_SECTORS-6` 的边界值。
 - 8 GiB 内存图、`owned_memory_size=0x140000000`、4 KiB 页、PAC 六核检查与 NAND 容量无关，继续有效。
 
 ---
