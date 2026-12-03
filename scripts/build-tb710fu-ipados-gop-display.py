@@ -630,13 +630,13 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
          '            }\n'
          '            stored=length;\n'),
         ('native_legacy_copy_timing_observed(copyEnd-copyStart,stored);}\n'
-         '        OSSafeReleaseNULL(source);transferred=true;countFormat(8);\n',
+         '        OSSafeReleaseNULL(source);transferred=true;countFormat(8);obsPath(4);\n',
          'native_legacy_copy_timing_observed(copyEnd-copyStart,stored);}\n'
          '        if(sampleFrame)native_legacy_gop_sample_end(sampleFrame,sampleTime,sampledSource,sourcePixels,\n'
          '            sourceStride,sourceOffset,native_legacy_surface_format(surface),scanout,video.v_rowBytes,width,height);\n'
          '        if(captureFrame)native_legacy_gop_frame_end(captureTime,native_legacy_surface_format(surface),\n'
          '            scanout,video.v_rowBytes,width,height);\n'
-         '        OSSafeReleaseNULL(source);transferred=true;countFormat(8);\n'),
+         '        OSSafeReleaseNULL(source);transferred=true;countFormat(8);obsPath(4);\n'),
     )
     for before, after in sample_patches:
         if text.count(before) != 1:
