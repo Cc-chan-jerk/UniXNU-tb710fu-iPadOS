@@ -40,6 +40,7 @@ RamBlock                  00a6e5dd6bb1709e817e13daec7986308cfb6d0f
 - `board.toml` 的 `kernel.archives` 把 macOS 专属 `build-tb710fu-source-storage-archive.py` 换成 `build-tb710fu-ipados-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446`；该包装器把 `--tree` 绑定到 resolved tree、`--device` 绑定到 `UNIXNU_DEVICE`，再调用框架 `build-sheng-source-storage.py`。框架 recipe 明确支持 arm64e iPadOS 26+（`UniXNU/scripts/build-sheng-source-storage.py:104-108`）和 OS/SystemOS 两个窗口（`:118-124`）。直接调用框架脚本会把 `device` 默认成 resolved tree，从而找不到 `package/BootLog.c`；本轮实跑已复现该报错。
 - `board.toml` 的 `kernel.archives` 把 macOS 专属 `build-tb710fu-gop-display.py` 换成 `build-gop-legacy-display-27.py`；该脚本按 `UNIXNU_IPSW_BUILD=24A446`、`MACOS=False` 选择 `legacy-display-24A446.json`，Ethernet/SoftwareAES 的 macOS-only fixture 分支不执行（`scripts/build-gop-legacy-display-27.py:19-21,751,836`）。
 - `payload.root_policies` 与 `configs/tb710fu_ipados27_defconfig` 的 `CONFIG_XNU_EXTRA_LD_ARCHIVES` 改为 `build/sheng-source-storage/root-policies.bin` / `libShengSourceStorage.a`，并加入 `libNativeLegacyDisplay.late.a`。
+- 实跑发现框架 recipe 还要求 `drivers/ShengUfs/NativeUfs.cpp`、`tree/kits/VerifiedRoot/include` 与 `tree/drivers/VirtioMmioBlock`。已从 `UniXNU/out/feeds/ShengUfs-38c19c2b`（HEAD `99d8bcd3e43dd24fc3c8437c67b5d4cc71ab94d0`）恢复 31 个 ShengUfs 源文件到目标仓 `drivers/ShengUfs/`；包装器按 `components.toml` 的真实框架路径为后两个目录建立只读链接。未改框架源码。
 - `upstream.lock.json` 改为本目标的 framework/profile/kernelcache 与当前 gitlink 值；不再携带 macOS 27.3 的 `26C5035r` kernelcache 与 `macos-27.3-26C5035r` profile。
 
 ## 仍然缺的真实输入
