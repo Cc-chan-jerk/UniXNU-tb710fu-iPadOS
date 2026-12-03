@@ -326,6 +326,48 @@ TB710FU iPadOS 27 执行契约预检
 exit=0
 ```
 
+```text
+时间：2026-12-03 14:27 GMT+8（继续推进前启动预检）
+命令：python3 scripts/verify-doc-contract.py
+TB710FU iPadOS 27 执行契约预检
+  OK  核心哈希一致：AGENTS.md
+  OK  核心哈希一致：docs/EXECUTION_CONTRACT.md
+  OK  核心哈希一致：scripts/verify-doc-contract.py
+  OK  核心哈希一致：scripts/tb.sh
+  OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+  OK  核心哈希一致：.gitattributes
+  OK  哈希一致：00-iPadOS27移植方案-v2.md
+  OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
+  OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
+  OK  当前阶段：G0
+  OK  红线存在：真机 8 GB RAM + 128 GB UFS
+  OK  红线存在：TB_WORK 产物落点
+  OK  红线存在：82944 maxvnodes
+  OK  红线存在：vendor_boot 96 MiB
+  OK  红线存在：写盘 dry-run
+  OK  红线存在：唯一数据分区红线
+  OK  红线存在：300 秒命令上限
+  OK  红线存在：grep -c 精确核对
+  OK  红线存在：上下文压缩后重跑
+  OK  红线存在：遇难题不跳过或删除
+  OK  红线存在：设备无关编译拆分
+  OK  方案正文含：8 GB RAM + 128 GB UFS
+  OK  方案正文含：ipados-27.0.1-24A446
+  OK  方案正文含：固定起点 5,105,064
+  OK  方案正文含：保守窗口
+  OK  方案正文含：设备无关编译
+  OK  最新复核报告含 P0-3 与 TB_WORK 结论
+  OK  TB_WORK 包装器存在并设置工作目录
+  OK  参考仓库干净：UniXNU
+  OK  参考仓库干净：UniXNU-sheng
+  OK  参考仓库干净：UniXNU-tb710fu
+  OK  参考仓库干净：UniXNU-zorn
+  OK  参考仓库干净：tb710fu-hyperos
+  OK  参考仓库干净：tb710fu-macos
+结果：PASS（34 项）。允许在当前阶段 G0 内工作。
+exit=0
+```
+
 ## 证据日志
 
 ```text
@@ -937,6 +979,31 @@ exit=0
   reports/2026-12-03-仓库角色与复用边界再确认.md、00-iPadOS27移植方案-v2.md、docs/CONTRACT-SHA256SUMS、docs/CONTRACT-CORE-SHA256SUMS、STATE.md、.workbuddy/memory/MEMORY.md、C:/Users/gpfei/.workbuddy/user-77eb8c84-5438-441e-84a2-6730c831cc7f-personal/MEMORY.md、.workbuddy/memory/2026-12-03.md。
 下一门禁：
   zorn 的 OS 表述统一为三条线（ipados-26.5.2-23F84 / ipados-17.7.11-21H461 / ios-26.6.2-23G90）；archive 10 仍按「sheng 24A446 ABI + zorn 剥离外设 + TB710FU 六核硬件」路线推进，先在 repo/ 取证再改代码。
+```
+
+```text
+日期时间：2026-12-03 15:00 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 推进到最终链接
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：按「sheng 24A446 软件 ABI + zorn 剥离外设 + TB710FU SM8650 硬件」路线推进到 kernel.macho。
+实际命令：
+  用 sheng build-gop-legacy-display-27.py 的 display 核心生成 TB710FU 最小 display archive，剥离 sheng HID/board/USB/iris/Bluetooth/Ethernet/AES。
+  A750 切 24A446 IOAcceleratorES ABI；关闭框架 NATIVE_ADRENO/NATIVE_LEGACY_DISPLAY 自动归档，改由 EXTRA_LD_ARCHIVES force_load TB710FU archive。
+  运行 unixnu defconfig 重生成 .config（此前多轮 defconfig 修改未生效的根因）。
+  修 build-sheng-source-storage.py 多行 weak_import 解析，生成 vt_paravirt/vt_host 弱默认值。
+  用 UniXNU-tb710fu BootWatchdogPolicy.c 覆盖目标 package，补 shell 命令；新增 Tb710fuGopDisplayReport.c 打印真实 display 计数器。
+实际输出/文件行号：
+  archive-01 至 archive-16 全部通过，包括 display core、A750、power、adsp、input、wifi、bt。
+  kernel.log 进入 mach.development.bcm2837.unstripped.noctf 链接，ld 报 202 条未定义引用。
+  主要未定义：sheng_cpufreq_probe / sheng_gpu_power_probe / sheng_wifi_probe / sheng_adsp_probe / sheng_battery_probe / sheng_audio_probe / sheng_buttons_probe / sheng_backlight_probe / sheng_dpu_probe / sheng_usb_probe / sheng_video_probe / sheng_bluetooth_probe 等；以及 sheng_pmu_fixup、sheng_sb_wait_hook、native_hid_input_probe、native_touch_probe、native_ufs_*、native_cpufreq_*、native_aes_*、native_tb710fu_gop_display_start 等。
+  根因：archive 10 的 LegacyDisplayProbe.cpp 仍是 sheng 显示探针，初始化链调用整套 sheng 外设；TB710FU 的硬件由 tb710fu-* archives 提供，符号名不同。
+成功/失败计数与停点：
+  archive 16/16 通过；最终链接 0/1 通过（202 unresolved）；kernel.macho 未产出；未 strict prelink、未 payload、未最终镜像、未用户态。
+新增或修改的文件路径：
+  scripts/build-tb710fu-ipados-gop-display.py、scripts/build-sheng-source-storage.py、scripts/build-tb710fu-a750.py、configs/tb710fu_ipados27_defconfig、package/BootWatchdogPolicy.c、package/Tb710fuGopDisplayReport.c、reports/2026-12-03-G2H链接停点.md、STATE.md。
+下一门禁：
+  用 zorn ZornDisplayProbe.cpp 模式写 TB710FU iPadOS display probe，去掉 sheng 外设调用，改为调用 tb710fu_* 入口；XNU 侧 sheng_* 钩子按方案 v2:42 逐项替换为 TB710FU 实现，不得空函数绕过；再链接到 kernel.macho。
 ```
 
 ```text
