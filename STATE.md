@@ -1028,6 +1028,28 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 15:25 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 最终链接符号 202 → 58
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：优先消除最大头 145 条 _RESERVED* 链接符号。
+实际命令：
+  按 kernel.log 归因确认 145 条来自 libTb710fuA750.a(NativeAdrenoPublish.o)；检查 build-tb710fu-a750.py 的 build_compile_cmd，发现 C++ 命令硬编码 -DXNU_TARGET_OS_OSX=1。
+  改为 -DXNU_TARGET_OS_IOS=1，删除旧 A750 归档，重跑 unixnu kernel。
+实际输出/文件行号：
+  scripts/build-tb710fu-a750.py:129 由 -DXNU_TARGET_OS_OSX=1 改为 -DXNU_TARGET_OS_IOS=1。
+  kernel.log 未定义符号从 202 降到 58；145 条 _RESERVED* 消失。
+  剩余：LegacyDisplayProbe.o 23、libShengSourceStorage.a 29、CdcXnu.o 4、NativeAdrenoPublish.o 1、ArmCpu.o 1。
+成功/失败计数与停点：
+  145/145 _RESERVED* 消除；当前 58 unresolved；kernel.macho 仍未产出。
+  时间预测：最快 2026-12-03 20:00–22:00；基准 2026-12-04 上午；保守 2026-12-05。
+新增或修改的文件路径：
+  scripts/build-tb710fu-a750.py、reports/2026-12-03-G2H链接停点.md、STATE.md。
+下一门禁：
+  修 CdcXnu 的 extern "C"；用 TB710FU display probe 替换 LegacyDisplayProbe；按方案 v2:42 处理 source-storage 29 条；再重链到 kernel.macho。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
