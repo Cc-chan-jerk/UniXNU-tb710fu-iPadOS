@@ -477,6 +477,31 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 11:50 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 设备无关编译准备
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项），完整输出见预检记录。
+本轮目标：回答“什么时候可以编译”，并解除把 G0-D 误当成内核编译前置的过度约束。
+实际命令：
+  写复核报告 reports/2026-12-03-G2设备无关编译拆分复核.md；更新 AGENTS.md、docs/EXECUTION_CONTRACT.md、方案 v2、scripts/verify-doc-contract.py 与两份哈希清单；重跑预检 PASS 34 项。
+  构建机 unixnu fetch -D . --os 27 → 分段重试后 RC=0，unixnu.lock 写入。
+  unixnu ipsw fetch -D . --os 27 → RC=0，提取 kernelcache.decompressed 77 MiB、DeviceTree.j820ap.im4p、两个 trustcache。
+  setup-toolchain.py --check → host dependencies ready。
+  unixnu kernel --dry-run → RC=1，UFS 补丁阶段报 NativeUfs.cpp 不存在（dry-run 不跑 archive staging）。
+  unixnu kernel -D . --os 27 --target DEBUG -j 8 --kernel-tools /opt/unixnu-linux/bin --kernelcache ... → RC=1，明确要求 --kernel-sdk SDK 与 --kernel-tools TOOLCHAIN/bin。
+实际输出/文件行号：
+  docs/guide/build-kernel.md:20-41 说明本地编译需导出的 Xcode 26.6 compiler tools、iPhoneOS SDK 与 .cache/fakeroot；unixnu.example.toml 与 docs/guide/build-kernel.md:52 说明 kernel_sdk / kernel_tools 路径。
+  构建机未找到已导出的 kernel-sdk / fakeroot / TOOLCHAIN；/opt/unixnu-linux/bin 只有少量 shim，不满足内核编译工具链。
+成功/失败计数与停点：
+  契约拆分 1/1、依赖 fetch 1/1、IPSW 组件提取 1/1、工具链 host check 1/1 通过。
+  实际 kernel build 停在缺少导出 SDK/toolchain；失败原文已保留，未跳过、未放宽断言。
+新增或修改的文件路径：
+  reports/2026-12-03-G2设备无关编译拆分复核.md、AGENTS.md、docs/EXECUTION_CONTRACT.md、00-iPadOS27移植方案-v2.md、scripts/verify-doc-contract.py、docs/CONTRACT-SHA256SUMS、docs/CONTRACT-CORE-SHA256SUMS、STATE.md、unixnu.lock（构建机）。
+下一门禁：
+  取得/构建导出 SDK 与 kernel-tools 后重跑 unixnu kernel；不需要等真机。真机仍用于 G0-D 与 G4/G5/G6。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
