@@ -320,6 +320,35 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 11:06 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 剩余主机检查
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（32 项）。
+本轮目标：构建机恢复后运行剩余 15 个 host-only 检查脚本，并记录可复现缺口。
+实际命令：
+  ping/SSH 192.168.5.198 → ping 2/2 通，SSH_OK。
+  逐条 timeout 30-240 python3 scripts/<name>.py，日志写入 /tmp/<name>.log。
+  补上游锁：cp ../UniXNU-tb710fu/upstream.lock.json upstream.lock.json。
+  重跑 check-gop-display-abi.py。
+实际输出/文件行号：
+  通过：check-gop-display-abi.py（补锁后 RC=0）、check-tb710fu-wcn-pmu.py（PASS）、check_boot_mark_names.py（PASS）、check_usb_cdc_hardware.py（PASS）、check_usb_cdc_protocol.py（PASS）、check_usb_cdc_transport.py（PASS）。
+  audit-tb710fu-storage-abi.py：RC=2，需 --provenance/--kernel/--kernel-report/--kernel-zip/--native-archive/--compile-report/--native-zip/--profile/--output，均属 G2 后产物。
+  check-tb710fu-audio-host.py：RC=1，缺 package/Tb710fuAudio/Tb710fuAudio.cpp（参考仓亦无该目录）。
+  check-tb710fu-wcn-rails.py：RC=77，SKIP，缺 .local/adt/adt-input.dts。
+  check_live_console_capture.py / check_live_xnu_adapter.py / check_ramoops_snapshot.py：RC=1，缺 .work/xnu-patch-lf-clean 精确提交仓库。
+  check_live_log_display.py：RC=1，缺 package/Tb710fuLiveLog/Test/live_display_test.c 与 LiveDisplay.c。
+  check_live_log_qr.py：RC=1，缺 .local/early-fault-qr/upstream/.../QrEncoderLib.inf。
+  check_live_log_protocol.py：RC=1，外部 HTTP 读取 TimeoutError（非本地断言失败）。
+成功/失败计数与停点：
+  15 个脚本中 6 个 PASS、9 个因参数/输入/网络停点未完成；所有失败原文已写入 /tmp 日志并摘要到本记录。
+  未在用户源码中补空实现、改锚点或制造缺失输入；G0/G1 仍 PENDING，G2 继续 blocked。
+新增或修改的文件路径：
+  upstream.lock.json（从同型号参考仓复制，供 check-gop-display-abi.py 使用）；STATE.md。
+下一门禁：
+  设备与构建机均在线时补 G0-D；G1 遗留缺口按“先取证再修”处理：G2 产物到位后跑 storage ABI，缺源码/ADT/QR 输入的检查保留为已知缺口，不伪装通过。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
