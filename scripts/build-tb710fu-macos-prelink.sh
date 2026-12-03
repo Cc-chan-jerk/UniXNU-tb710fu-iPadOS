@@ -25,7 +25,7 @@ export UNIXNU_XNU_DARWIN=${UNIXNU_XNU_DARWIN:-25.5.0}
 export UNIXNU_XNU_VERSION=${UNIXNU_XNU_VERSION:-12377.121.6}
 export UNIXNU_XNU_TARGET=${UNIXNU_XNU_TARGET:-ios}
 
-for tool in sw_vers xcrun flex m4 llvm-objcopy python3; do
+for tool in sw_vers xcrun flex m4 llvm-objcopy llvm-nm llvm-size llvm-readelf ld.lld python3; do
     command -v "$tool" >/dev/null || { echo "missing macOS host tool: $tool" >&2; exit 1; }
 done
 [ -f "$KERNELCACHE" ] || { echo "kernelcache not found: $KERNELCACHE" >&2; exit 1; }

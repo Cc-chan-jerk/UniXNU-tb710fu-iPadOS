@@ -68,8 +68,17 @@ def prepare_hiddriverkit(include, out):
             other / 'System/Library/Frameworks/Kernel.framework/Headers',
         ]
     kernel_headers = next((path for path in candidates if path.is_dir()), None)
-    if kernel_headers is None:
-        raise SystemExit('Kernel SDK headers missing; checked: ' + ', '.join(map(str, candidates)))
+    kernel_includes = [kernel_headers] if kernel_headers else []
+    if not kernel_includes:
+        # Xcode 26.6's DriverKit SDK has no Kernel.framework. The bootstrap
+        # pass exports the same kernel headers into EXPORT_HDRS; use those
+        # include roots rather than failing the archive build.
+        exported = ROOT / 'build/xnu/ios-obj/EXPORT_HDRS'
+        kernel_includes = [exported / name for name in ('iokit', 'osfmk', 'bsd', 'libkern')
+                           if (exported / name).is_dir()]
+    if not kernel_includes:
+        raise SystemExit('Kernel headers missing; checked SDKs and ' +
+                         str(ROOT / 'build/xnu/ios-obj/EXPORT_HDRS'))
     generated = out / 'hid-driverkit-generated'
     generated.mkdir(parents=True, exist_ok=True)
     records = {}
@@ -77,12 +86,15 @@ def prepare_hiddriverkit(include, out):
         stem = definition.stem
         header = destination / (stem + '.h')
         implementation = generated / (stem + '.iig.cpp')
+        includes = [str(include)] + [str(path) for path in kernel_includes]
         command = ['xcrun', 'iig', '--def', str(definition), '--header', str(header),
-                   '--impl', str(implementation), '--', '-I', str(include), '-I', str(kernel_headers),
-                   '-x', 'c++', '-std=gnu++17', '-fno-exceptions', '-fno-rtti',
-                   '-D__IIG=1', '-DPLATFORM_DriverKit=1', '-isysroot', str(sdk),
-                   '-iframework', str(sdk / 'System/DriverKit/System/Library/Frameworks'),
-                   '-idirafter', str(sdk / 'System/DriverKit/usr/include')]
+                   '--impl', str(implementation), '--']
+        for path in includes:
+            command += ['-I', path]
+        command += ['-x', 'c++', '-std=gnu++17', '-fno-exceptions', '-fno-rtti',
+                    '-D__IIG=1', '-DPLATFORM_DriverKit=1', '-isysroot', str(sdk),
+                    '-iframework', str(sdk / 'System/DriverKit/System/Library/Frameworks'),
+                    '-idirafter', str(sdk / 'System/DriverKit/usr/include')]
         (generated / (stem + '.command.json')).write_text(json.dumps(command, indent=2) + '\n')
         result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         (generated / (stem + '.log')).write_text(result.stdout)

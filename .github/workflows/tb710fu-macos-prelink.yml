@@ -49,7 +49,7 @@ jobs:
 
       - name: Install macOS host tools
         run: |
-          brew install flex bison m4 llvm
+          brew install flex bison m4 llvm lld
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
