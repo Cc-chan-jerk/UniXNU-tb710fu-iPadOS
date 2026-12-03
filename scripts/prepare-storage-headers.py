@@ -50,14 +50,23 @@ def prepare_hiddriverkit(include, out):
     for path in sorted((source / 'IOHIDFamily').glob('*.h')):
         shutil.copyfile(path, destination / path.name)
     sdk = Path(subprocess.check_output(['xcrun', '--sdk', 'driverkit', '--show-sdk-path'], text=True).strip())
-    # Xcode's DriverKit SDK puts Kernel.framework under System/DriverKit/...;
-    # the Linux fakeroot copy used by the older build keeps it directly under
-    # System/Library/Frameworks. Accept both layouts.
+    # Kernel.framework is not part of every DriverKit SDK. Xcode keeps the
+    # kernel headers in the iPhoneOS or macOS SDK; accept all known layouts.
     candidates = [
         sdk / 'System/DriverKit/System/Library/Frameworks/Kernel.framework/Versions/A/Headers',
         sdk / 'System/Library/Frameworks/Kernel.framework/Versions/A/Headers',
         sdk / 'System/Library/Frameworks/Kernel.framework/Headers',
     ]
+    for sdk_name in ('iphoneos', 'macosx'):
+        try:
+            other = Path(subprocess.check_output(['xcrun', '--sdk', sdk_name, '--show-sdk-path'],
+                                                  text=True).strip())
+        except subprocess.CalledProcessError:
+            continue
+        candidates += [
+            other / 'System/Library/Frameworks/Kernel.framework/Versions/A/Headers',
+            other / 'System/Library/Frameworks/Kernel.framework/Headers',
+        ]
     kernel_headers = next((path for path in candidates if path.is_dir()), None)
     if kernel_headers is None:
         raise SystemExit('Kernel SDK headers missing; checked: ' + ', '.join(map(str, candidates)))
