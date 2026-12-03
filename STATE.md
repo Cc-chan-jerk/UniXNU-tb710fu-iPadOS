@@ -200,6 +200,48 @@ TB710FU iPadOS 27 执行契约预检
 exit=0
 ```
 
+```text
+时间：2026-12-03 13:43 GMT+8（用户质疑未按既定目标推进后的启动预检）
+命令：python3 scripts/verify-doc-contract.py
+TB710FU iPadOS 27 执行契约预检
+  OK  核心哈希一致：AGENTS.md
+  OK  核心哈希一致：docs/EXECUTION_CONTRACT.md
+  OK  核心哈希一致：scripts/verify-doc-contract.py
+  OK  核心哈希一致：scripts/tb.sh
+  OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+  OK  核心哈希一致：.gitattributes
+  OK  哈希一致：00-iPadOS27移植方案-v2.md
+  OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
+  OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
+  OK  当前阶段：G0
+  OK  红线存在：真机 8 GB RAM + 128 GB UFS
+  OK  红线存在：TB_WORK 产物落点
+  OK  红线存在：82944 maxvnodes
+  OK  红线存在：vendor_boot 96 MiB
+  OK  红线存在：写盘 dry-run
+  OK  红线存在：唯一数据分区红线
+  OK  红线存在：300 秒命令上限
+  OK  红线存在：grep -c 精确核对
+  OK  红线存在：上下文压缩后重跑
+  OK  红线存在：遇难题不跳过或删除
+  OK  红线存在：设备无关编译拆分
+  OK  方案正文含：8 GB RAM + 128 GB UFS
+  OK  方案正文含：ipados-27.0.1-24A446
+  OK  方案正文含：固定起点 5,105,064
+  OK  方案正文含：保守窗口
+  OK  方案正文含：设备无关编译
+  OK  最新复核报告含 P0-3 与 TB_WORK 结论
+  OK  TB_WORK 包装器存在并设置工作目录
+  OK  参考仓库干净：UniXNU
+  OK  参考仓库干净：UniXNU-sheng
+  OK  参考仓库干净：UniXNU-tb710fu
+  OK  参考仓库干净：UniXNU-zorn
+  OK  参考仓库干净：tb710fu-hyperos
+  OK  参考仓库干净：tb710fu-macos
+结果：PASS（34 项）。允许在当前阶段 G0 内工作。
+exit=0
+```
+
 ## 证据日志
 
 ```text
@@ -714,6 +756,28 @@ exit=0
   board.toml、feeds.toml、kits/Sm8550Platform/**（删除）、reports/2026-12-03-SM8650偏航梳理.md、STATE.md。
 下一门禁：
   以 repo/UniXNU-tb710fu 的 SM8650/TB710FU 硬件层重建 package/drivers 与 archive 10 配方；审计 ShengUfs 是否需替换；重跑 package/status/patch order 与 G2-H。设备未到场前无法进入 G0-D/G4/G5/G6，不能宣称用户态。
+```
+
+```text
+日期时间：2026-12-03 13:45 GMT+8
+阶段：G0（设备侧仍 PENDING）；按用户质疑做目标/约束执行复盘
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项），完整输出见本文件 13:43 预检记录。
+本轮目标：重新完整梳理既定目标、约束、实际进度、偏航原因与当前节点。
+实际命令：
+  重读 AGENTS.md、docs/EXECUTION_CONTRACT.md、方案 v2、reports 下全部复核报告与 STATE.md；运行完整预检。
+  写 reports/2026-12-03-目标约束执行复盘.md；逐项核对目标/约束/实际结果、时间消耗、执行偏差、现实目标与纠偏路线。
+实际输出/文件行号：
+  方案 v2:125-128 将 G2-H/G3-H 定义为设备无关的主机侧候选；:138-156 将 G4/G5/G6 明确绑定设备实读、AVB dry-run、写盘与实屏串口证据。
+  AGENTS.md:36-41 给出写盘三门槛与 G0-D 例外；STATE.md:9-18 显示 G0-G7 全为 PENDING。
+  方案 v2:42-43 明确禁止直接复用 sheng SM8550 SoC/ShengUfs/HID/touch，要求复用 TB710FU 同型号仓。
+成功/失败计数与停点：
+  目标/偏差复盘 1/1 完成；偏航路径已在上一节点撤销；本轮未进行新的内核编译、未产出 kernel.macho、未触碰设备。
+  当前停点：按 TB710FU SM8650 硬件层重建 archive 10；设备到场前无法进入 G0-D/G4/G5/G6。
+新增或修改的文件路径：
+  reports/2026-12-03-目标约束执行复盘.md、STATE.md。
+下一门禁：
+  不再沿 sheng SM8550 display 路径补依赖；以 repo/UniXNU-tb710fu 的 SM8650/TB710FU package/drivers 重建 archive 10；先打通 G2-H kernel.macho，再做 G3-H 候选；设备到场后 G0-D→G4→G5→G6。
 ```
 
 ```text
