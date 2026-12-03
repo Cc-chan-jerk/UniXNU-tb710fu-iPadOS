@@ -667,6 +667,31 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 13:35 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 继续推进
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项），完整输出见本文件 13:03 预检记录。
+本轮目标：利用 deviceInfo 历史读数并继续恢复 G2-H 编译所需源码/公共头。
+实际命令：
+  写 reports/2026-12-03-deviceInfo历史读数复核.md；复算 userdata `first_lba=5,105,064 / sectors=25,045,587 / last_lba=30,150,650 / 95.54133224487305 GiB`；raw `0x17E2A53000` 与扇区数一致。
+  当前 85 GiB 保守窗口 last_lba=27,387,303 在历史 userdata 内，余量 2,763,347 sectors = 10.541332244873047 GiB；未改 board.toml。
+  从 pinned gitlink 恢复 341 个 sheng/framework driver 源文件到 drivers/；package.sh --check RC=0。
+  下载 Apple 公开 `IOGraphicsTypes.h` 76,481 B，SHA-256 e7221e3a…cda46；新增 scripts/headers/IOKit/graphics/IOGraphicsTypes.h 与 scripts/prepare-storage-headers.py 覆盖，确保在重建 include 后落地。
+  重跑 unixnu kernel 多次，逐项消除部署版本断言、ShengHidInput 缺源码、IOGraphicsTypes.h 缺失。
+实际输出/文件行号：
+  deviceInfo/设备信息.md:1,9,52-70,93-105；fastboot_getvar_all_raw.txt:15-17,70,130,200-201,230-249。
+  最新失败原文：`IOKit/hid/IOHIDDevice.h:38:10: fatal error: 'HIDDriverKit/IOHIDDevice.h' file not found`；scripts/build-sheng-source-drivers.py:121-123 用 SDK `-idirafter` 查该头。
+  archive 01-09 通过；archive 10 已生成 NativeLegacyDisplay / AppleKeyStoreState / NativeGOPPresenter 对象。
+成功/失败计数与停点：
+  deviceInfo 历史证据 1/1、保守窗口核对 1/1、driver 恢复 6/6 目录、公共头修复 1/1、package.sh --check 1/1 通过。
+  当前停点：HIDDriverKit/IOHIDDevice.h 真实生成头缺失；未产出 kernel.macho，未完成 strict prelink，未标 G2 PASS。
+新增或修改的文件路径：
+  reports/2026-12-03-deviceInfo历史读数复核.md、reports/2026-12-03-iPadOS27上游锁与archive重锁复核.md、STATE.md、drivers/{Ath12kWifi,QcaBluetooth,QcomDwc3,ShengHidInput,ShengNovatekTouch,QcomGeniSpi}/**、scripts/headers/IOKit/graphics/IOGraphicsTypes.h、scripts/prepare-storage-headers.py、scripts/build-gop-legacy-display-27.py、scripts/build-tb710fu-ipados-source-storage.py。
+下一门禁：
+  取得或由 pinned .iig 生成真实的 HIDDriverKit 头并核对 SHA；重跑 kernel 直到 archive 全通过。明后天设备侧仍须 check/backup/GPT/PAC/rollback/当前槽实读，G0 不标 PASS。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：

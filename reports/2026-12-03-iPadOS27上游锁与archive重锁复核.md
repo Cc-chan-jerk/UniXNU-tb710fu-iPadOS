@@ -73,17 +73,24 @@ startup.o             LC_BUILD_VERSION minos=0x1b0000
 link.filelist         197,377 B
 ```
 
-没有改 `kernel_target.py` 放宽断言，也没有 patch Mach-O load command。重跑后部署断言消失，archive 09 通过，archive 10 已生成 `NativeLegacyDisplay`、`AppleKeyStoreState`、`NativeGOPPresenter` 对象，随后停在：
+没有改 `kernel_target.py` 放宽断言，也没有 patch Mach-O load command。重跑后部署断言消失，archive 09 通过，archive 10 已生成 `NativeLegacyDisplay`、`AppleKeyStoreState`、`NativeGOPPresenter` 对象。随后逐项补齐：
+
+- 从 `UniXNU-sheng` 的 pinned gitlink 恢复 `Ath12kWifi@61c3fac…`、`QcaBluetooth@a47409…`、`QcomDwc3@d4e96f3…`、`ShengHidInput@1140614…`、`ShengNovatekTouch@988239b…`；从框架 gitlink 恢复 `QcomGeniSpi@eac47ba…`，共 341 个文件到目标仓 `drivers/`。
+- `IOHIDTypes.h` 缺 `IOKit/graphics/IOGraphicsTypes.h`：从 `apple-oss-distributions/IOGraphics` 的公开头取 76,481 B（SHA-256 `e7221e3a…e723ea3a698cda46`），新增目标仓 `scripts/headers/IOKit/graphics/IOGraphicsTypes.h`；因 `prepare-storage-headers.py` 会重建 include 目录，改为在该脚本重建后落地，而不是提前复制。
+- 实跑确认 `build/sheng-source-drivers/headers/include/IOKit/graphics/IOGraphicsTypes.h` 已存在，上一处 fatal error 消失。
+
+当前 archive 10 停在下一处缺失：
 
 ```text
-NativeHidInput.cpp: compile failed
-clang-24: error: no such file or directory:
-  <device>/drivers/ShengHidInput/NativeHidInput.cpp
+IOKit/hid/IOHIDDevice.h:38:10: fatal error:
+  'HIDDriverKit/IOHIDDevice.h' file not found
 ```
+
+`scripts/build-sheng-source-drivers.py:121-123` 通过 `-idirafter <SDK>/System/Library/Frameworks/Kernel.framework/Versions/A/Headers` 取 HIDDriverKit 头；当前 Linux 工具链的 fakeroot SDK 没有这份 **由 DriverKit `.iig` 生成** 的头文件。没有用空头文件或手写声明绕过。
 
 ## 下一步
 
-1. 从 `UniXNU-sheng` 已初始化的子模块或 pinned gitlink 恢复 `drivers/ShengHidInput`、`drivers/ShengNovatekTouch`、`drivers/QcomGeniSpi`、`drivers/Ath12kWifi`、`drivers/QcaBluetooth`、`drivers/QcomDwc3` 等 iPadOS display recipe 所需源码到目标仓；逐目录核对 gitlink SHA，不复制 macOS 专属配置。
+1. 取得与 24A446/DriverKit SDK 对应的真实 `HIDDriverKit/IOHIDDevice.h`（以及它传递包含的 HIDDriverKit 头），或用框架 `iig` 从 pinned `IOHIDDevice.iig` 生成并核对 SHA；不得伪造声明或放宽 include。
 2. 重跑同一 `unixnu kernel` 命令，确认 archive 10 及后续 archive 全部通过，再执行 strict prelink 与 ABI 审计。
 3. `*.vroot` hash tables 仍属于 G3 userdata 输入；当前 root policy header 已足够通过 G2-H 的 kernel archive 预检。
 
