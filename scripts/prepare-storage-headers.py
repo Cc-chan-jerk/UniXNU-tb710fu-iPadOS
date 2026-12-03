@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Prepare pinned public storage headers and Apple's IOKit graphics types header.
+"""Prepare pinned public headers for storage, IOKit graphics and HIDDriverKit.
 
 The device script overrides the framework copy in the resolved tree. It keeps
-the framework's pinned-source checks and generated-include replacement intact;
-the only addition is staging the genuine Apple public IOGraphicsTypes.h that
-IOHIDTypes.h includes on this Linux host.
+the pinned-source checks and generated-include replacement intact, and adds
+the genuine Apple public inputs this Linux host needs:
+  * IOKit/graphics/IOGraphicsTypes.h, included by IOHIDTypes.h;
+  * HIDDriverKit headers generated from the pinned IOHIDFamily .iig sources.
+
+The generated HIDDriverKit implementation files stay in the build tree and are
+hashed into headers.json; no declaration is hand-written or stubbed.
 """
 import argparse
 import hashlib
@@ -17,7 +21,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_REVISION = 'e45fbe30a7879e0b16e26dddb78538f1b00e0bff'
+IOHID_REVISION = 'e31e90a24c27ad6cbe981650d12a1a4124065b03'
 GRAPHICS_SOURCE = ROOT / 'scripts/headers/IOKit/graphics/IOGraphicsTypes.h'
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def pinned_source(source, revision):
@@ -29,6 +38,43 @@ def pinned_source(source, revision):
     if dirty:
         raise SystemExit(f'{source}: source checkout must be clean')
     return actual
+
+
+def prepare_hiddriverkit(include, out):
+    """Generate HIDDriverKit headers from the profile's pinned IOHIDFamily feed."""
+    source = ROOT / 'refer/IOHIDFamily'
+    revision = os.environ.get('UNIXNU_IOHIDFAMILY_COMMIT', IOHID_REVISION)
+    pinned_source(source, revision)
+    destination = include / 'HIDDriverKit'
+    destination.mkdir(parents=True, exist_ok=True)
+    for path in sorted((source / 'IOHIDFamily').glob('*.h')):
+        shutil.copyfile(path, destination / path.name)
+    sdk = Path(subprocess.check_output(['xcrun', '--sdk', 'driverkit', '--show-sdk-path'], text=True).strip())
+    kernel_headers = sdk / 'System/Library/Frameworks/Kernel.framework/Versions/A/Headers'
+    if not kernel_headers.is_dir():
+        raise SystemExit(f'Kernel SDK headers missing: {kernel_headers}')
+    generated = out / 'hid-driverkit-generated'
+    generated.mkdir(parents=True, exist_ok=True)
+    records = {}
+    for definition in sorted((source / 'HIDDriverKit').glob('*.iig')):
+        stem = definition.stem
+        header = destination / (stem + '.h')
+        implementation = generated / (stem + '.iig.cpp')
+        command = ['xcrun', 'iig', '--def', str(definition), '--header', str(header),
+                   '--impl', str(implementation), '--', '-I', str(destination), '-I', str(kernel_headers),
+                   '-x', 'c++', '-std=gnu++17', '-fno-exceptions', '-fno-rtti',
+                   '-D__IIG=1', '-DPLATFORM_DriverKit=1', '-isysroot', str(sdk),
+                   '-iframework', str(sdk / 'System/DriverKit/System/Library/Frameworks'),
+                   '-idirafter', str(sdk / 'System/DriverKit/usr/include')]
+        (generated / (stem + '.command.json')).write_text(json.dumps(command, indent=2) + '\n')
+        result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        (generated / (stem + '.log')).write_text(result.stdout)
+        if result.returncode:
+            raise SystemExit(f'{stem}: iig generation failed\n{result.stdout[-5000:]}')
+        records[stem] = {'header_sha256': sha(header), 'implementation_sha256': sha(implementation),
+                         'definition_sha256': sha(definition)}
+    return {'source': str(source.resolve()), 'source_revision': revision, 'sdk': str(sdk),
+            'generated': records}
 
 
 def prepare(source, revision, out):
@@ -53,10 +99,11 @@ def prepare(source, revision, out):
         graphics = include / 'IOKit/graphics/IOGraphicsTypes.h'
         graphics.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(GRAPHICS_SOURCE, graphics)
+        hid = prepare_hiddriverkit(include, out)
         report = dict(source=str(source.resolve()), source_revision=revision, headers=copied,
                       sdk=str(sdk), target_conditionals_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
                       graphics_types_sha256=hashlib.sha256(graphics.read_bytes()).hexdigest(),
-                      qualification=False)
+                      hiddriverkit=hid, qualification=False)
         # Only replace this builder's generated include tree after all inputs validate.
         if (out / 'include').exists():
             shutil.rmtree(out / 'include')
