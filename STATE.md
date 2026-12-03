@@ -228,6 +228,42 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 10:48 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 主机侧静态深度校验
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（32 项）。
+本轮目标：验证 status 中的 ADT/payload/module 值，并运行同型号仓库的主机侧检查脚本。
+实际命令（构建机）：
+  python3 ../UniXNU/unixnu status --json -D . → 解析 ADT、payload、patch_order、modules。
+  python3 scripts/check-tb710fu-power-host.py
+  python3 scripts/check-tb710fu-bt-host.py
+  python3 scripts/check-tb710fu-wifi-host.py
+  python3 scripts/check-tb710fu-input-host.py
+  python3 scripts/check-gop-display-layout.py（先建立 .work/UniXNU/drivers/GopFramebuffer 软链）
+  python3 scripts/check-tb710fu-memory-map.py --help
+  python3 scripts/check-tb710fu-platform-host.py
+  python3 scripts/check-tb710fu-addon-host.py
+实际输出/文件行号：
+  status：model=J820AP、gamut=sRGB、partially-occluded-display=0、thin-bezel=1、sleep-disabled=1、vmm-present=1、kern.maxvnodes=82944、kernel-ctrr-to-be-enabled=0、payload=86 MiB、kernel_args=326 B、patch_order=95、XnuPrelink revision/pin=34c80648…。
+  power host：RC=0，all checks passed。
+  bt host：RC=0，317 checks，0 failures。
+  wifi host：RC=0，106 checks，PASS。
+  input host：RC=0，392 checks，PASS；kernel/firmware 图像缺失导致两项可选复验未做，脚本已明示。
+  gop layout：RC=1；plane bounds 11 项 PASS，但 build-tb710fu-gop-display.py:586 期望旧锚点 if(slot>=0) {，当前框架 NativeLegacyDisplay.cpp 已漂移。
+  memory-map：缺 live.dts / twrp.dts / uefi-memmap 捕获输入，无法执行完整证明；脚本帮助已确认输入要求。
+  platform host：RC=1；缺 package/Tb710fuPlatformServices/Test/run_host_tests.py，该目录在参考仓中也不存在。
+  addon host：RC=1；脚本查 package/Tb710fuAdsp/Tb710fuAddon.c，但实际文件在 package/Tb710fuA750/Tb710fuAddon.c。
+成功/失败计数与停点：
+  4/4 个可运行主机检查通过（power/bt/wifi/input）。
+  3 个主机检查因参考仓脚本与当前文件布局/捕获输入不匹配而失败，均保留失败现场，未在用户源码中改锚点或补空实现。
+  G0 设备侧仍 PENDING，G1 仍不标 PASS，G2 继续 blocked。
+新增或修改的文件路径：
+  仅在构建机 target/.work 下创建 GopFramebuffer 软链；未修改参考仓源码。
+下一门禁：
+  真机接入后补 G0-D；GOP 生成器锚点、platform host 路径、addon host 路径与 memory-map 捕获输入作为 G1 遗留缺口保留，先取证再修，不跳过。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
