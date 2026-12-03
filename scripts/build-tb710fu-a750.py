@@ -126,7 +126,7 @@ def build_compile_cmd(record: dict, source: Path, dest: Path, includes: list, ex
             '-Wno-overloaded-virtual',
             '-Wno-suggest-override',
             '-Wno-suggest-destructor-override',
-            '-DXNU_TARGET_OS_OSX=1',
+            '-DXNU_TARGET_OS_IOS=1',
         ])
     cmd.extend(extra_flags)
     return cmd
