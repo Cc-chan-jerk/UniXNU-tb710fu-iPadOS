@@ -8,6 +8,7 @@
 // replaced here; the real drivers are in the tb710fu-* archives.
 #include <IOKit/IOLib.h>
 #include <IOKit/IOService.h>
+#include <IOKit/IOPlatformExpert.h>
 #include <stdint.h>
 #include <stddef.h>
 
@@ -48,7 +49,7 @@ WEAK void (*sheng_user_exit_hook)(int, int, uint32_t, uint64_t, const char *, co
 WEAK void (*sheng_user_fault_hook)(int, const int64_t *, unsigned);
 WEAK void (*arm64_platform_sleep_hook)(int);
 
-WEAK const unsigned native_legacy_request_layout[6] = {17, 81, 984, 996, 1008, 2944};
+WEAK unsigned native_legacy_request_layout[6] = {17, 81, 984, 996, 1008, 2944};
 
 WEAK int iokit_physical_descriptor_close_notify(void *, void (*)(void *), void *) { return -1; }
 WEAK bool ml_static_mfree_prepare(uintptr_t, size_t) { return false; }
@@ -59,7 +60,7 @@ WEAK void native_tb710fu_gop_display_start(void) { native_legacy_display_late_pr
 
 WEAK void tb710fu_ioreg_dump(const char *filter)
 {
-    IOService *platform = IOService::getPlatform();
+    IOPlatformExpert *platform = IOService::getPlatform();
     printf("TB710FU ioreg: platform=%s filter=%s\n",
            platform && platform->getName() ? platform->getName() : "none",
            filter ? filter : "");
