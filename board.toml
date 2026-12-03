@@ -45,7 +45,6 @@ patch_series = [
   "os:patches/xnu/series",
   "device:patches/tb710fu/xnu/core/series",
   "device:patches/tb710fu/xnu/gpu-abi/series",
-  "device:patches/tb710fu/ufs/series",
 ]
 
 [firmware]
