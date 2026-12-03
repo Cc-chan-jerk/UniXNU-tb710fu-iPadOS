@@ -242,6 +242,48 @@ TB710FU iPadOS 27 执行契约预检
 exit=0
 ```
 
+```text
+时间：2026-12-03 14:22 GMT+8（用户重申项目起点仓库角色；方案正文与哈希重算后）
+命令：python3 scripts/verify-doc-contract.py
+TB710FU iPadOS 27 执行契约预检
+  OK  核心哈希一致：AGENTS.md
+  OK  核心哈希一致：docs/EXECUTION_CONTRACT.md
+  OK  核心哈希一致：scripts/verify-doc-contract.py
+  OK  核心哈希一致：scripts/tb.sh
+  OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+  OK  核心哈希一致：.gitattributes
+  OK  哈希一致：00-iPadOS27移植方案-v2.md
+  OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
+  OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
+  OK  当前阶段：G0
+  OK  红线存在：真机 8 GB RAM + 128 GB UFS
+  OK  红线存在：TB_WORK 产物落点
+  OK  红线存在：82944 maxvnodes
+  OK  红线存在：vendor_boot 96 MiB
+  OK  红线存在：写盘 dry-run
+  OK  红线存在：唯一数据分区红线
+  OK  红线存在：300 秒命令上限
+  OK  红线存在：grep -c 精确核对
+  OK  红线存在：上下文压缩后重跑
+  OK  红线存在：遇难题不跳过或删除
+  OK  红线存在：设备无关编译拆分
+  OK  方案正文含：8 GB RAM + 128 GB UFS
+  OK  方案正文含：ipados-27.0.1-24A446
+  OK  方案正文含：固定起点 5,105,064
+  OK  方案正文含：保守窗口
+  OK  方案正文含：设备无关编译
+  OK  最新复核报告含 P0-3 与 TB_WORK 结论
+  OK  TB_WORK 包装器存在并设置工作目录
+  OK  参考仓库干净：UniXNU
+  OK  参考仓库干净：UniXNU-sheng
+  OK  参考仓库干净：UniXNU-tb710fu
+  OK  参考仓库干净：UniXNU-zorn
+  OK  参考仓库干净：tb710fu-hyperos
+  OK  参考仓库干净：tb710fu-macos
+结果：PASS（34 项）。允许在当前阶段 G0 内工作。
+exit=0
+```
+
 ## 证据日志
 
 ```text
@@ -801,6 +843,33 @@ exit=0
   board.toml、configs/tb710fu_ipados27_defconfig、scripts/build-tb710fu-a750.py、scripts/build-tb710fu-ipados-gop-display.py、scripts/check-tb710fu-gop-abi-ipados.py、reports/2026-12-03-G2H显示栈路线分叉.md、STATE.md。
 下一门禁：
   在 sheng 24A446 display ABI 正确路径（替换 SM8550 平台源）与 TB710FU display 脚本 24A446 重写路线中按最小真实改动选择一条；禁止 weak/空声明绕过 17 errors；打通 archive 10 后再谈 kernel.macho 与 G3-H。
+```
+
+```text
+日期时间：2026-12-03 14:22 GMT+8
+阶段：G0（设备侧仍 PENDING）；用户重申项目起点的仓库角色与复用边界
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → 首次因改了 CONTRACT-SHA256SUMS 导致核心哈希 FAIL（1 项），重算 docs/CONTRACT-CORE-SHA256SUMS 后重跑 PASS（34 项）；完整输出见本文件 14:22 预检记录。
+本轮目标：把用户最开始给定的四仓角色约束固化为长期记忆、权威文档与行为纪律，并按该纪律回查 repo/ 参考修正 G2-H 显示栈路线。
+实际命令：
+  完整读取 AGENTS.md、docs/EXECUTION_CONTRACT.md、方案 v2、STATE.md、docs/CONTRACT-SHA256SUMS、scripts/verify-doc-contract.py 及 reports/ 下 11 份复核报告。
+  在 repo/ 四仓按角色检索：sheng scripts/build-gop-legacy-display-27.py + legacy-display-24A446.json；UniXNU-tb710fu scripts/build-tb710fu-gop-display.py + legacy-display-26C5035r.json；UniXNU-zorn scripts/build-zorn-display.py；tb710fu-macos 无 display 配方。
+  核对 board.toml 的 soc/os_profile，核对 zorn 8 核证据与 README 状态。
+  写 reports/2026-12-03-仓库角色与复用边界再确认.md；在方案 v2 第 2 节新增用户起点约束段落并修正 zorn 行；重算 docs/CONTRACT-SHA256SUMS 与 docs/CONTRACT-CORE-SHA256SUMS；更新项目级/用户级 MEMORY.md 与当日日志。
+实际输出/文件行号：
+  UniXNU-sheng/board.toml: soc = "SM8550"、os_profile = "ipados-27.0.1-24A446"。
+  UniXNU-tb710fu/board.toml: soc = "SM8650Q-AB"、os_profile = "macos-27.3-26C5035r"。
+  UniXNU-zorn/board.toml: soc = "SM8650"、os_profile = "ipados-17.7.11-21H461"；README.md:5 记活跃为 iOS 26.6.2、iPadOS 17 GPU port 已退役；porting.toml:76 与 native/ios26/GenericARMPE.cpp:273 明确 8 核。
+  UniXNU-sheng/scripts/build-gop-legacy-display-27.py:86 定义 collectCompletionReports 原型、:151 定义 queuedAfter（正是 archive 10 的 17 errors 中的两个符号）。
+  UniXNU-zorn/scripts/build-zorn-display.py:2-5 明确 "Adapted from UniXNU-sheng ... without sheng peripherals"，是同平台 iPadOS 剥离外设的参考；修正了上一轮报告「zorn 无 display 配方」的错误检索结论。
+  docs/CONTRACT-SHA256SUMS 方案哈希 812f1e34… → ad7b0c9c…；docs/CONTRACT-CORE-SHA256SUMS 中 CONTRACT-SHA256SUMS 哈希 4ff64068… → 264695f7…。
+成功/失败计数与停点：
+  记忆固化 3/3（项目级 MEMORY.md、用户级 MEMORY.md、当日日志）；权威文档更新 1/1；哈希重算 2/2；预检最终 PASS 34/34；参考仓回查 4/4 命中。
+  当前停点不变：G2-H archive 10 的 24A446 display ABI 适配；未产出 kernel.macho、未 strict prelink、未 payload、未最终镜像、未用户态。
+新增或修改的文件路径：
+  00-iPadOS27移植方案-v2.md、docs/CONTRACT-SHA256SUMS、docs/CONTRACT-CORE-SHA256SUMS、reports/2026-12-03-仓库角色与复用边界再确认.md、STATE.md、.workbuddy/memory/MEMORY.md、C:/Users/gpfei/.workbuddy/user-77eb8c84-5438-441e-84a2-6730c831cc7f-personal/MEMORY.md、.workbuddy/memory/2026-12-03.md。
+下一门禁：
+  按修正路线推进 archive 10：以 sheng 24A446 家族 ABI 处理为软件基准、zorn「剥离 sheng 外设」做法为骨架、UniXNU-tb710fu/tb710fu-macos 的 SM8650 硬件驱动接入，核数按 TB710FU 六核；先在 repo/ 取证再改代码，禁止 weak/空声明绕过。
 ```
 
 ```text

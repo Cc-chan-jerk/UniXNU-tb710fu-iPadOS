@@ -37,12 +37,14 @@
 
 ## 2. 仓库角色与复用边界
 
+> **用户起点约束（2026-12-03 明确要求，复用边界的最高解释）**：`UniXNU-sheng/` 是 iPadOS 系统但为 SM8550 平台，**只能参考整个软件系统**；`tb710fu-macos/`、`UniXNU-tb710fu/` 是同型号 TB710FU 设备但运行 macOS，**只用于参考硬件驱动**；`UniXNU-zorn/` 是同 SM8650 平台手机、运行 iPadOS，但为 **8 核**。遇到编译失败、ABI 差异、缺符号或缺实现时，必须先在 `repo/` 各参考仓按上述角色定位同类实现，取得 `文件:行号` 或命令输出后再动手；禁止把 macOS 硬件配方直接套到 iPadOS 软件系统，也禁止把 SM8550 平台实现当成 TB710FU 硬件层。详见 `reports/2026-12-03-仓库角色与复用边界再确认.md`。
+
 | 仓库 | 角色 | 直接复用内容 | 不可直接复用 / 需重审 |
 |---|---|---|---|
 | `UniXNU-sheng` | **基线（官方维护）** | format-2 `board.toml` 结构、`os_profile=ipados-27.0.1-24A446`、`sheng_ipados27_defconfig` 的配置逻辑、`payload.runtime`（ios27/appsync/wallpapers/runtime 服务）、`[os_overrides."ipados-27.0.1-24A446"]`、prelink roots 扩展、`porting.toml` 记录格式、`scripts/package.sh` 固定脚本、iPadOS 27 补丁思路（dyld pager、appsync、startup 修复） | sheng 的 SM8550 SoC 源、J120/J820 硬件值、`ShengUfs`/`ShengHidInput`/`ShengNovatekTouch` 子模块绑定、`sheng-*` 板级补丁名、firmware URL/UUID/内存窗口 |
 | `UniXNU-tb710fu` | 同型号 macOS 工程（硬件证据） | board 身份 `SM8650Q-AB` 六核、8 GiB 内存图、`owned_memory_size=0x140000000`、`soc/soc.toml`、TB710FU DTS 来源、`package/Tb710fuA750|Tb710fuInput|Tb710fuAdsp|Tb710fuPower|Tb710fuUsbCdc|Tb710fuSourceStorage`、USB CDC 诊断、`main@1ec0f48` 已验证 bootargs 原则 | 其 `userdata` LBA `5105064..61390842 @4096`（`docs/USERDATA_BUILD.md:45-55` 写明磁盘 234.2 GiB）来自 **256 GB 样本**，用户真机 128 GB 不可复用；macOS 专属 defconfig force_load 清单、`macos27-services`、`apfs-boot-shim`/SIP/text-fixup 相关参数、`fb-half=2`、`aks-sls=3` 需按 iPadOS 语义重定 |
 | `tb710fu-macos` | 同型号实机补丁记录 | `patches/touch-input`（GENI SPI + 108 字节 NT36532 报告）、`patches/backlight`（SY7758 I2C）、`patches/usb-c`（UCSI）、`patches/armcpu`（GICv3 LPI）、`patches/adreno-metal`（行对齐）及 `docs/HARDWARE.md` 验收表 | 这些是补丁形式而非完整驱动；仅在对等基线可应用且 `git apply --check` 通过时移植，保留原始 SHA-256 清单 |
-| `UniXNU-zorn` | 同 SM8650 平台手机（K80） | A750/GMU、UFS、PMGR、时钟、FT3683/触控、iOS 26 App 登记与 Data 持久化的**源码级思路**，以及「16 KiB 页不可照抄」的证据 | `ios-26.6.2-23G90` 的 `[arch] page_size=16384`、HFSX Data、native-release 清单、专用 `unixnu64` 分区方案 |
+| `UniXNU-zorn` | 同 SM8650 平台手机（K80），运行 iPadOS 方向、**8 核** | 「从 sheng 软件栈剥离外设」的同平台参考（`scripts/build-zorn-display.py:2-5`）、A750/GMU、UFS、PMGR、时钟、FT3683/触控、App 登记与 Data 持久化的**源码级思路** | `board.toml` 的 `ipados-17.7.11-21H461`（`README.md:5` 记 iPadOS 17 GPU port 已退役、活跃为 iOS 26.6.2）、8 核拓扑与启动常量（`porting.toml:76`、`GenericARMPE.cpp:273`）、`[arch] page_size=16384`、HFSX Data、专用 `unixnu64` 分区方案；TB710FU 为六核，核数相关值一律按本板重算 |
 | `tb710fu-hyperos` + `unlock/` + `originalFactory/` | 刷入与回滚通道 | `tools/tb710fu.py` 的 `doctor/check/backup/flash/restore/restore-stock`、testkey 与 avbtool、firehose、495 免解锁补充包、原厂 495 兜底包 | 该工具面向 HyperOS 的 `super` 内容；iPadOS 只复用其 AVB 校验/签名/EDL 写入/读回/红线约束，系统镜像内容须由 UniXNU 产物替换 |
 
 ---
