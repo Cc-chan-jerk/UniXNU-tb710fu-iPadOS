@@ -585,23 +585,6 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
          '                source->getLength(),sourceStride,width,height)) {\n',
          '                bootMapping->getLength(),video.v_rowBytes,sourcePixels,\n'
          '                sourceBytes,sourceStride,width,height)) {\n'),
-        ('        IOMemoryMap *source=memory->map(kIOMapAnywhere|kIOMapReadOnly|kIOMapCopybackCache);\n'
-         '        if(!source || !source->getVirtualAddress() || source->getLength()<allocation) {\n'
-         '            OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNoMemory,request,0);return;\n'
-         '        }\n'
-         '        flush_dcache64((addr64_t)source->getVirtualAddress(),(unsigned)source->getLength(),false);\n',
-         '        IOMemoryMap *source=memory->map(kIOMapAnywhere|kIOMapReadOnly|kIOMapCopybackCache);\n'
-         '        if(!source || !source->getVirtualAddress() || source->getLength()<allocation) {\n'
-         '            OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNoMemory,request,0);return;\n'
-         '        }\n'
-         '        uint64_t sourceOffset=0,sourceBytes=0;\n'
-         '        const uintptr_t sourceAddress=(uintptr_t)source->getVirtualAddress();\n'
-         '        if(!tb710fu_gop_plane_span(sourceBaseOffset,sourceStride,height,source->getLength(),&sourceOffset,&sourceBytes) ||\n'
-         '           sourceOffset>UINTPTR_MAX-sourceAddress) {\n'
-         '            OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n'
-         '        }\n'
-         '        const void *sourcePixels=(const void *)(sourceAddress+sourceOffset);\n'
-         '        flush_dcache64((addr64_t)source->getVirtualAddress(),(unsigned)source->getLength(),false);\n'),
         ('                       native_legacy_surface_bounds(width,height,native_legacy_surface_stride(surface),\n'
          '                           native_legacy_surface_allocation(surface),memory->getLength())) {\n',
          '                       native_legacy_surface_bounds(width,height,native_legacy_surface_stride(surface),\n'
