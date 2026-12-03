@@ -98,7 +98,26 @@ chk('policy 文件存在且 kernelcache sha 匹配',
     pol.is_file() and json.loads(pol.read_text())['kernelcache_sha256'] ==
     '38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a')
 
-# 7. 本地改动已推送
+# 7. board.toml 引用的框架侧脚本必须存在（它们由 ctx.tree 解析，不在设备仓库）
+frame_tools = [
+    'scripts/build-boot-runtime.py', 'scripts/seed-data-skip-setup.py',
+    'scripts/patch-xnu-entry-probe.py', 'scripts/seal-source-crypto-kernel.py',
+    'scripts/build-fileset-release-reference.py',
+]
+missing_tools = [t for t in frame_tools if not (CORE / t).is_file()]
+chk('框架侧 payload/runtime 脚本齐备', not missing_tools, ', '.join(missing_tools))
+
+# 8. 设备仓库硬件构建脚本
+dev_scripts = [
+    'build-tb710fu-cdc-log.py', 'build-tb710fu-ipados-source-storage.py',
+    'build-tb710fu-ipados-gop-display.py', 'build-tb710fu-a750.py',
+    'build-tb710fu-power.py', 'build-tb710fu-adsp.py', 'build-tb710fu-input.py',
+    'build-tb710fu-wifi.py', 'build-tb710fu-bt.py',
+]
+missing_dev = [s for s in dev_scripts if not (ROOT / 'scripts' / s).is_file()]
+chk('设备仓库硬件构建脚本齐备', not missing_dev, ', '.join(missing_dev))
+
+# 9. 本地改动已推送
 r = subprocess.run(['git', '-C', str(ROOT), 'status', '--porcelain'], capture_output=True, text=True)
 chk('设备仓库工作区干净（改动已提交）', r.stdout.strip() == '', r.stdout.strip()[:120])
 
