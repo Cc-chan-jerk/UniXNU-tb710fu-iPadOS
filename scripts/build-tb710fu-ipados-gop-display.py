@@ -923,8 +923,8 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
          '                OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n',
          '                if(captureFrame)native_legacy_gop_frame_abort();\n'
          '                native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n'),
-        ('        OSSafeReleaseNULL(source);transferred=true;countFormat(8);\n',
-         '        transferred=true;countFormat(8);\n'),
+        ('        OSSafeReleaseNULL(source);transferred=true;countFormat(8);obsPath(4);\n',
+         '        transferred=true;countFormat(8);obsPath(4);\n'),
     )
     for before, after in perf_patches:
         if text.count(before) != 1:
