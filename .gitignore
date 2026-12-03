@@ -39,6 +39,7 @@ __pycache__/
 *.metallib
 *.bin
 !policies/**/*.bin
+!scripts/policies/ipados-27.0.1-24A446/**/*.bin
 !firmware/**/*.bin
 firmware/wcn7850/*.bin
 *.mbn
