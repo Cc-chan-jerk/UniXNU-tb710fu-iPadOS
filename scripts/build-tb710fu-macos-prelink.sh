@@ -92,6 +92,12 @@ python3 "$CORE/unixnu" kernel -D . --os "$OS" --target DEBUG -j "${JOBS:-8}" \
     --kernelcache "$KERNELCACHE" --skip-prelink
 
 echo "== fileset reference =="
+[ -d "$TREE/build/xnu/ios-obj/EXPORT_HDRS/iokit" ] || {
+    echo "native pass did not produce EXPORT_HDRS/iokit" >&2; exit 1;
+}
+[ -d "$TREE/refer/IOHIDFamily/HIDDriverKit" ] || {
+    echo "IOHIDFamily/HIDDriverKit is missing" >&2; exit 1;
+}
 # Do not let an old native-only candidate masquerade as the strict result.
 for name in kernel.macho kernel.json kernel.map.json; do
     if [ -f "$OUT/kernel/$name" ]; then
