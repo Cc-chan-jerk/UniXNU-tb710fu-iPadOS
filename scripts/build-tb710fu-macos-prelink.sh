@@ -31,6 +31,40 @@ done
 [ -f "$KERNELCACHE" ] || { echo "kernelcache not found: $KERNELCACHE" >&2; exit 1; }
 mkdir -p "$DEST"
 
+if [ "${CHECK_ONLY:-0}" = "1" ]; then
+    echo "== CHECK_ONLY: no build, no prelink =="
+    sw_vers
+    xcodebuild -version
+    xcrun --sdk iphoneos --show-sdk-version
+    flex --version
+    m4 --version | head -1
+    python3 --version
+    python3 -c 'import sys; assert sys.version_info >= (3, 11), "python3 >= 3.11 required"'
+    python3 -c 'import tomllib, hashlib; assert hasattr(hashlib, "file_digest")'
+    shasum -a 256 "$KERNELCACHE"
+    grep -q 'fileset-reference' "$CORE/profiles/os/ipados-27.0.1-24A446/profile.toml" \
+        || { echo "CHECK_ONLY profile lacks --fileset-reference" >&2; exit 1; }
+    if grep -q 'kernel.prelink' board.toml; then
+        echo "CHECK_ONLY board.toml still overrides kernel.prelink" >&2; exit 1
+    fi
+    if [ -d "$TREE" ]; then
+        for f in \
+            "$TREE/scripts/build-fileset-release-reference.py" \
+            "$TREE/build/corecrypto-2023/libcorecrypto_kernel_noasm-namespaced.a" \
+            "$TREE/build/libpthread-kernel/libpthread_kernel.a" \
+            "$TREE/build/armdt-platform/libArmDTPlatform.a" \
+            "$TREE/build/armcpu/libArmCpu.a" \
+            "$TREE/.cache/fakeroot/usr/local/lib/kernel/libfirehose_kernel.a"; do
+            [ -e "$f" ] || { echo "CHECK_ONLY missing: $f" >&2; exit 1; }
+        done
+        echo "CHECK_ONLY: tree archives present"
+    else
+        echo "CHECK_ONLY: tree not built yet; tree archive checks skipped (native pass will create them)"
+    fi
+    echo "CHECK_ONLY PASS: tools, kernelcache, profile and board are ready"
+    exit 0
+fi
+
 # Always keep the previous candidate and, on failure, the diagnostic logs.
 # A failed strict prelink must not look like a freshly produced kernel.macho.
 collect() {
@@ -58,6 +92,13 @@ python3 "$CORE/unixnu" kernel -D . --os "$OS" --target DEBUG -j "${JOBS:-8}" \
     --kernelcache "$KERNELCACHE" --skip-prelink
 
 echo "== fileset reference =="
+# Do not let an old native-only candidate masquerade as the strict result.
+for name in kernel.macho kernel.json kernel.map.json; do
+    if [ -f "$OUT/kernel/$name" ]; then
+        mv "$OUT/kernel/$name" "$DEST/$name.native-only"
+    fi
+done
+rm -f "$OUT/kernel/kernel.failed.json"
 (cd "$TREE" && python3 scripts/build-fileset-release-reference.py --tree . --lto)
 REF="$TREE/build/xnu/fileset-reference/mach.release.bcm2837.unstripped.noctf"
 [ -s "$REF" ] || { echo "fileset reference not produced: $REF" >&2; exit 1; }
@@ -77,6 +118,18 @@ if [ "$rc" -ne 0 ]; then
     echo "strict prelink failed; diagnostics in $DEST" >&2
     exit "$rc"
 fi
+if [ -f "$OUT/kernel/kernel.failed.json" ]; then
+    echo "strict prelink wrote kernel.failed.json; treating as failure" >&2
+    exit 1
+fi
+python3 - "$OUT/kernel/kernel.json" <<'PY'
+import json, sys
+record = json.load(open(sys.argv[1]))
+if record.get('prelink_skipped', True) is not False:
+    raise SystemExit('kernel.json is not a strict prelink record: prelink_skipped')
+if record.get('kernelcache_kexts_added') is not True:
+    raise SystemExit('kernel.json is not a strict prelink record: kernelcache_kexts_added')
+PY
 
 echo "== result =="
 cat "$DEST/kernel.json"

@@ -1122,6 +1122,28 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 16:15 GMT+8
+阶段：G0（设备侧仍 PENDING）；macOS 构建前开销审查完成
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：在花 GitHub macOS 排队/费用前，静态审查 macOS 构建脚本与前提，修掉会浪费一次 runner 的问题。
+实际命令：
+  bash -n scripts/build-tb710fu-macos-prelink.sh；核对 profile 的 ios_version/darwin/xnu_version；核对 board 无 kernel.prelink 覆盖。
+  核对 reference 所需 5 个归档存在；重新解析 native __DATA；重建 native-only kernel.macho 并更新产物 SHA。
+  修订 macOS 脚本：显式导出 reference 环境变量、CHECK_ONLY 预检、失败日志收集、native-only 产物隔离、strict 结果断言。
+实际输出/文件行号：
+  native __DATA 0x1e0000，结束 0xfffffff007ef4000，余量 0x8000。
+  新 native-only kernel.macho 25,378,880 B，SHA-256 76f2d00f3860a358a9ab8b8f7ceec925ad4e55dd4676384735e8874b9f3db9d6。
+  reference 归档：corecrypto 945976、libpthread 55696、ArmDTPlatform 210096、ArmCpu 299792、libfirehose_kernel 35656。
+成功/失败计数与停点：
+  静态审查 1/1；脚本修订 5/5；native-only 重建 1/1；strict prelink 仍 0/1（1 个 AppleFSCompression missing site，待 macOS reference）。
+新增或修改的文件路径：
+  scripts/build-tb710fu-macos-prelink.sh、drivers/ShengUfs/RootLayout.h、artifacts/2026-12-03-kernel-native/*、reports/2026-12-03-macOS开销审查.md、reports/2026-12-03-macOS构建请求.md、reports/2026-12-03-G2H链接停点.md、STATE.md。
+下一门禁：
+  在 macOS 先跑 CHECK_ONLY=1，再跑完整脚本；验收 prelink_skipped=false、kernelcache_kexts_added=true、无 kernel.failed.json。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
