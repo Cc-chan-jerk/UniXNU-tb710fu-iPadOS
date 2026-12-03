@@ -36,6 +36,12 @@ if [ "${CHECK_ONLY:-0}" = "1" ]; then
     sw_vers
     xcodebuild -version
     xcrun --sdk iphoneos --show-sdk-version
+    for xctool in clang ar nm iig; do
+        xcrun --find "$xctool" >/dev/null || { echo "CHECK_ONLY xcrun tool missing: $xctool" >&2; exit 1; }
+    done
+    brew --prefix llvm
+    brew --prefix lld
+    make --version | head -1
     flex --version
     m4 --version | head -1
     python3 --version
