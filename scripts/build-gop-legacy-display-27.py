@@ -13,6 +13,7 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
+import shutil
 from kernel_target import ARCH, IOS_VERSION, TRIPLE
 # The OS profile's build selects the class fixtures: the reviewed iPadOS 27 ones, or the macOS 27.3 ones that
 # gen-board-abi.py writes from the symbols of the macOS collection.
@@ -404,6 +405,13 @@ run([llvm / 'llvm-objcopy', '--remove-section=__DATA,__mod_init_func', '--global
 DEVICE = Path(os.environ.get('UNIXNU_DEVICE') or (ROOT / 'kits/sheng').resolve().parent)
 # The UniXNU checkout's copy: it reads the OS profile next to it.
 # The HID source is the tree's refer link (a clean pinned clone of the feed), not a hand-placed copy.
+# prepare-storage-headers.py recreates headers/include; stage the Apple public
+# graphics header after that regeneration and immediately before the HID build.
+graphics_source = DEVICE / 'scripts/headers/IOKit/graphics/IOGraphicsTypes.h'
+require(graphics_source.is_file(), f'Apple public header missing: {graphics_source}')
+graphics_include = ROOT / 'build/sheng-source-drivers/headers/include/IOKit/graphics'
+graphics_include.mkdir(parents=True, exist_ok=True)
+shutil.copy2(graphics_source, graphics_include / graphics_source.name)
 print(run(['python3', ROOT / 'scripts/build-sheng-source-drivers.py', '--tree', ROOT, '--device', DEVICE], text=True), end='')
 SRC = ROOT / 'build/sheng-source-drivers'
 hid_abi = json.loads(Path(__file__).resolve().with_name(f'hid-device-{BUILD}.json').read_text())
