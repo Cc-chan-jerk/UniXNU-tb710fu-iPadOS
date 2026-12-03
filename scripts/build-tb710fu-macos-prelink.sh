@@ -141,10 +141,22 @@ fi
 python3 - "$OUT/kernel/kernel.json" <<'PY'
 import json, sys
 record = json.load(open(sys.argv[1]))
-if record.get('prelink_skipped', True) is not False:
-    raise SystemExit('kernel.json is not a strict prelink record: prelink_skipped')
-if record.get('kernelcache_kexts_added') is not True:
-    raise SystemExit('kernel.json is not a strict prelink record: kernelcache_kexts_added')
+# A strict prelink record comes from kits/XnuPrelink/fileset_emit.py:write_candidate
+# (:763-776): it carries candidate_written/allow_missing/stubbed, and it does NOT
+# carry prelink_skipped or kernelcache_kexts_added -- those two belong to
+# kernel.py:stage_native() (:301-305), the native-only path. Assert on the fields
+# the strict path actually writes, plus its format, so a native-only record still
+# fails loudly.
+if record.get('format') != 'MH_FILESET':
+    raise SystemExit(f'kernel.json is not a fileset record: format={record.get("format")!r}')
+if record.get('candidate_written') is not True:
+    raise SystemExit('kernel.json is not a strict prelink record: candidate_written')
+if record.get('prelink_skipped') is True:
+    raise SystemExit('kernel.json is the native-only record: prelink_skipped')
+missing = sum(sum(t.values()) for t in (record.get('missing') or {}).values())
+stubbed = sum(len(t) for t in (record.get('stubbed') or {}).values())
+print(f'kernel.json: strict prelink OK  missing_sites={missing}  stubbed_functions={stubbed}  '
+      f'allow_missing={record.get("allow_missing")}')
 PY
 
 echo "== result =="
