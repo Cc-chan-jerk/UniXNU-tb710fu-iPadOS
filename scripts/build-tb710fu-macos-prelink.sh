@@ -14,11 +14,39 @@ CONFIG=${CONFIG:-tb710fu_ipados27_defconfig}
 OS=${OS:-27}
 OUT="$CORE/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27"
 TREE="$OUT/tree"
+STAMP=$(date +%Y%m%d-%H%M%S)
+DEST="$ROOT/artifacts/macos-prelink-$STAMP"
+
+# The reference build is launched directly, not through unixnu's archive
+# wrapper, so these profile values must be explicit. They match
+# profiles/os/ipados-27.0.1-24A446/profile.toml.
+export UNIXNU_IOS_VERSION=${UNIXNU_IOS_VERSION:-27.0}
+export UNIXNU_XNU_DARWIN=${UNIXNU_XNU_DARWIN:-25.5.0}
+export UNIXNU_XNU_VERSION=${UNIXNU_XNU_VERSION:-12377.121.6}
+export UNIXNU_XNU_TARGET=${UNIXNU_XNU_TARGET:-ios}
 
 for tool in sw_vers xcrun flex m4 python3; do
     command -v "$tool" >/dev/null || { echo "missing macOS host tool: $tool" >&2; exit 1; }
 done
 [ -f "$KERNELCACHE" ] || { echo "kernelcache not found: $KERNELCACHE" >&2; exit 1; }
+mkdir -p "$DEST"
+
+# Always keep the previous candidate and, on failure, the diagnostic logs.
+# A failed strict prelink must not look like a freshly produced kernel.macho.
+collect() {
+    [ -f "$OUT/kernel/kernel.macho" ] && cp "$OUT/kernel/kernel.macho" "$DEST/kernel.macho" || true
+    [ -f "$OUT/kernel/kernel.json" ] && cp "$OUT/kernel/kernel.json" "$DEST/kernel.json" || true
+    [ -f "$OUT/kernel/kernel.map.json" ] && cp "$OUT/kernel/kernel.map.json" "$DEST/kernel.map.json" || true
+    [ -f "$OUT/kernel/kernel.failed.json" ] && cp "$OUT/kernel/kernel.failed.json" "$DEST/kernel.failed.json" || true
+    [ -f "$OUT/logs/prelink.log" ] && cp "$OUT/logs/prelink.log" "$DEST/prelink.log" || true
+    [ -d "$TREE/build/xnu/fileset-reference" ] && cp "$TREE"/build/xnu/fileset-reference/lto-*/lto-build.log "$DEST"/ 2>/dev/null || true
+    (cd "$DEST" && for f in kernel.macho kernel.json kernel.map.json; do [ -f "$f" ] && shasum -a 256 "$f"; done > SHA256SUMS) || true
+}
+trap 'rc=$?; collect; exit $rc' EXIT
+
+# Preserve the native-only candidate before the strict run overwrites it.
+[ -f "$OUT/kernel/kernel.macho" ] && cp "$OUT/kernel/kernel.macho" "$DEST/kernel.macho.previous" || true
+[ -f "$OUT/kernel/kernel.json" ] && cp "$OUT/kernel/kernel.json" "$DEST/kernel.json.previous" || true
 
 echo "== configuration =="
 python3 "$CORE/unixnu" defconfig "$CONFIG" -D . --os "$OS"
@@ -38,16 +66,17 @@ shasum -a 256 "$REF"
 # The device profile carries --fileset-reference and --allow-missing. Do not
 # override extra_args here: strict matching must use the reference.
 echo "== strict prelink =="
+set +e
 python3 "$CORE/unixnu" kernel -D . --os "$OS" --target DEBUG -j "${JOBS:-8}" \
     --kernelcache "$KERNELCACHE"
+rc=$?
+set -e
+collect
 
-STAMP=$(date +%Y%m%d-%H%M%S)
-DEST="$ROOT/artifacts/macos-prelink-$STAMP"
-mkdir -p "$DEST"
-cp "$OUT/kernel/kernel.macho" "$OUT/kernel/kernel.json" "$OUT/kernel/kernel.map.json" "$DEST/"
-cp "$OUT/logs/prelink.log" "$DEST/" 2>/dev/null || true
-cp "$OUT/kernel/kernel.failed.json" "$DEST/" 2>/dev/null || true
-(cd "$DEST" && shasum -a 256 kernel.macho kernel.json kernel.map.json > SHA256SUMS)
+if [ "$rc" -ne 0 ]; then
+    echo "strict prelink failed; diagnostics in $DEST" >&2
+    exit "$rc"
+fi
 
 echo "== result =="
 cat "$DEST/kernel.json"

@@ -24,7 +24,11 @@ struct RootLayout {
   uint32_t ext4Blocks;                    // s_blocks_count_lo at byte 1028
 };
 
-static uint8_t gScratch[kDataMax];
+// TB710FU: the GPT/header scratch never needs the full DMA window. Keeping it
+// at 32 KiB leaves a 32 KiB margin below the first retained kext in the
+// native __DATA layout, so a compiler/layout change cannot re-create the
+// exact-boundary overlap fixed by kDataMax=65536.
+static uint8_t gScratch[32768];
 
 static uint32_t le32 (const uint8_t *at)
 {
