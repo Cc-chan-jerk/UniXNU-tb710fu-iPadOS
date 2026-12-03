@@ -771,10 +771,10 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
          '        }\n'
          '        printf("TB710FU GopDisplay: direct armed mode=%u dpu_state=%08x primary=%d\\n",\n'
          '               mode,(&native_ufs_dpu_state)?(unsigned)native_ufs_dpu_state:0U,primary?1:0);\n'),
-        ('        mdp=reinterpret_cast<volatile uint32_t *>(mdpMap->getVirtualAddress());\n'
-         '        directOn=true;gDirectDisplay=this;\n',
-         '        mdp=reinterpret_cast<volatile uint32_t *>(mdpMap->getVirtualAddress());\n'
-         '        directOn=true;gDirectDisplay=this;\n'
+        ('        directOn=true;\n'
+         '        __atomic_store_n(&gDirectDisplay,this,__ATOMIC_RELEASE);\n',
+         '        directOn=true;\n'
+         '        __atomic_store_n(&gDirectDisplay,this,__ATOMIC_RELEASE);\n'
          '        printf("TB710FU GopDisplay: direct live mdp=%p pages=%p\\n",(void *)mdp,(void *)directPages);\n'),
         ('        if(!mdpMap || !directPages || !latchTimer || !fenceTimer || loop->addEventSource(fenceTimer)!=kIOReturnSuccess || loop->addEventSource(latchTimer)!=kIOReturnSuccess) {\n',
          '        if(!mdpMap || !directPages || !latchTimer || !fenceTimer || loop->addEventSource(fenceTimer)!=kIOReturnSuccess || loop->addEventSource(latchTimer)!=kIOReturnSuccess) {\n'
