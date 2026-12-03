@@ -21,7 +21,7 @@ MACOS = os.environ.get('UNIXNU_XNU_TARGET') == 'macosx'
 if ARCH != 'arm64e' or IOS_VERSION.split('.')[0] != '27' or (BUILD, MACOS) not in (('24A446', False), ('26C5035r', True)):
     raise SystemExit('This Legacy display builder supports arm64e iPadOS 27 (24A446) and macOS 27.3 (26C5035r).')
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'build/tb710fu-gop-display'
+OUT = ROOT / 'build/native-legacy-display'
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / 'kits/XnuPrelink'))
 ABI_PATH = Path(__file__).resolve().with_name(f'legacy-display-{BUILD}.json')
