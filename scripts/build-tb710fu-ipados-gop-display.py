@@ -842,10 +842,14 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
          '        tbSources[pick]={memory,view,tbSourceClock};\n'
          '        return view;\n'
          '    }\n'),
-        ('        const bool known=&native_adreno_fences_detail?native_adreno_fences_detail(&submitted,&retired,detail):\n'
-         '            (&native_adreno_fences && native_adreno_fences(&submitted,&retired));\n',
-         '        const bool known=&native_adreno_fences_detail?native_adreno_fences_detail(&submitted,&retired,detail):\n'
-         '            (&native_adreno_fences && native_adreno_fences(&submitted,&retired));\n'
+        ('        } else {\n'
+         '            known=&native_adreno_fences_detail?native_adreno_fences_detail(&submitted,&retired,detail):\n'
+         '                (&native_adreno_fences && native_adreno_fences(&submitted,&retired));\n'
+         '        }\n',
+         '        } else {\n'
+         '            known=&native_adreno_fences_detail?native_adreno_fences_detail(&submitted,&retired,detail):\n'
+         '                (&native_adreno_fences && native_adreno_fences(&submitted,&retired));\n'
+         '        }\n'
          '        if(!known && detail[2]==0 && !fenceCaptured){fenceFor=nullptr;return true;}\n'),
         ('    void free() override {stopVsync();if(logicalPM){PMstop();logicalPM=false;}primary=false;OSSafeReleaseNULL(bootMapping);native_legacy_parent_free(this);}\n',
          '    void free() override {stopVsync();tbClearSources();if(logicalPM){PMstop();logicalPM=false;}primary=false;OSSafeReleaseNULL(bootMapping);native_legacy_parent_free(this);}\n'),
