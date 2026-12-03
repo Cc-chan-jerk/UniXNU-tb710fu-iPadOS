@@ -55,6 +55,9 @@ def weak_defaults(source):
             pending = None
             continue
         pending += ' ' + text
+        if pending.endswith(';') and 'weak_import' not in pending:
+            pending = None
+            continue
         if pending.endswith('__attribute__((weak_import));'):
             declarations.append(pending)
             pending = None
