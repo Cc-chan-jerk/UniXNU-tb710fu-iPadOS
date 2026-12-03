@@ -158,6 +158,48 @@ TB710FU iPadOS 27 执行契约预检
 exit=0
 ```
 
+```text
+时间：2026-12-03 13:03 GMT+8（用户提供 deviceInfo 历史刷机读数后的启动预检）
+命令：python3 scripts/verify-doc-contract.py
+TB710FU iPadOS 27 执行契约预检
+  OK  核心哈希一致：AGENTS.md
+  OK  核心哈希一致：docs/EXECUTION_CONTRACT.md
+  OK  核心哈希一致：scripts/verify-doc-contract.py
+  OK  核心哈希一致：scripts/tb.sh
+  OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+  OK  核心哈希一致：.gitattributes
+  OK  哈希一致：00-iPadOS27移植方案-v2.md
+  OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
+  OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
+  OK  当前阶段：G0
+  OK  红线存在：真机 8 GB RAM + 128 GB UFS
+  OK  红线存在：TB_WORK 产物落点
+  OK  红线存在：82944 maxvnodes
+  OK  红线存在：vendor_boot 96 MiB
+  OK  红线存在：写盘 dry-run
+  OK  红线存在：唯一数据分区红线
+  OK  红线存在：300 秒命令上限
+  OK  红线存在：grep -c 精确核对
+  OK  红线存在：上下文压缩后重跑
+  OK  红线存在：遇难题不跳过或删除
+  OK  红线存在：设备无关编译拆分
+  OK  方案正文含：8 GB RAM + 128 GB UFS
+  OK  方案正文含：ipados-27.0.1-24A446
+  OK  方案正文含：固定起点 5,105,064
+  OK  方案正文含：保守窗口
+  OK  方案正文含：设备无关编译
+  OK  最新复核报告含 P0-3 与 TB_WORK 结论
+  OK  TB_WORK 包装器存在并设置工作目录
+  OK  参考仓库干净：UniXNU
+  OK  参考仓库干净：UniXNU-sheng
+  OK  参考仓库干净：UniXNU-tb710fu
+  OK  参考仓库干净：UniXNU-zorn
+  OK  参考仓库干净：tb710fu-hyperos
+  OK  参考仓库干净：tb710fu-macos
+结果：PASS（34 项）。允许在当前阶段 G0 内工作。
+exit=0
+```
+
 ## 证据日志
 
 ```text
@@ -597,6 +639,31 @@ exit=0
   upstream.lock.json、board.toml、configs/tb710fu_ipados27_defconfig、scripts/build-tb710fu-ipados-source-storage.py、drivers/ShengUfs/**、scripts/policies/ipados-27.0.1-24A446/{OS,SystemOS}/**、reports/2026-12-03-iPadOS27上游锁与archive重锁复核.md、STATE.md。
 下一门禁：
   从 pinned gitlink 恢复 ShengHidInput / ShengNovatekTouch / QcomGeniSpi / Ath12kWifi / QcaBluetooth / QcomDwc3 等源码到目标仓并按 SHA 核对；重跑同一 kernel 命令直到 archive 全通过，再进入 strict prelink。真机仍用于 G0-D/G4/G5/G6。
+```
+
+```text
+日期时间：2026-12-03 13:08 GMT+8
+阶段：G0（设备侧仍 PENDING）；新增历史设备读数复核
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项），完整输出见本文件 13:03 预检记录。
+本轮目标：只读审计用户提供的 deviceInfo/ 历史刷机读数，判断哪些事实可复用，哪些必须等明后天带设备重新验证。
+实际命令：
+  完整读取 AGENTS.md、docs/EXECUTION_CONTRACT.md、方案 v2、reports/ 7 份复核报告、STATE.md 与 deviceInfo/ 2 个文件。
+  SHA-256 与大小复算；userdata 几何、raw getvar 十六进制、保守窗口余量独立重算。
+  写 reports/2026-12-03-deviceInfo历史读数复核.md。
+实际输出/文件行号：
+  deviceInfo/设备信息.md:1,7-19,52-70,93-105；fastboot_getvar_all_raw.txt:15-17,70,130,200-201,230-249。
+  历史 SKU `SM8650_8+128_60`、序列号 `HA29TPET`、4 KiB 逻辑块、vendor_boot 96 MiB 与 userdata `first_lba=5,105,064 / sectors=25,045,587 / 95.54 GiB`。
+  复算 last_lba=30,150,650、bytes=102,586,724,352 B，与 raw `0x17E2A53000` 完全一致；反推 LUN0 N=30,150,656。
+  当前保守窗口 last_lba=27,387,303（85 GiB）在历史 userdata 内，余量 2,763,347 sectors = 10.541332244873047 GiB。
+  raw 输出未包含 AVB rollback index；current-slot:b 与槽位 retry/successful/unbootable 均为历史状态，文档明确 a/b 曾被多次改写。
+成功/失败计数与停点：
+  历史读数证据 1/1 落盘；保守窗口越界复核 1/1 通过；未修改 board.toml、未生成 data.dbr、未写设备、未把 G0 标 PASS。
+  明后天设备侧仍须 check/backup/GPT/PAC/当前槽与 rollback index 实读。
+新增或修改的文件路径：
+  reports/2026-12-03-deviceInfo历史读数复核.md、STATE.md。
+下一门禁：
+  用户带设备后按 `scripts/tb.sh check` → `backup` → 只读 GPT → 六核 PAC → 当前槽 vendor_boot DTB/DTBO 顺序取证；之后才允许 G4/G5。G2-H 主机侧编译继续按既有停点推进。
 ```
 
 ```text
