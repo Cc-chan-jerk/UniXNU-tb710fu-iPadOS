@@ -377,6 +377,38 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 11:31 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 历史源码恢复与剩余检查闭环
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（32 项）。
+本轮目标：从同型号参考仓 Git 历史精确恢复缺失补丁与包源码，完成剩余 host-only 检查。
+实际命令：
+  git -C ../UniXNU-tb710fu show 34f0fba^:patches/xnu/*.patch → 恢复 56 个 XNU 诊断补丁到 patches/xnu/。
+  git -C ../UniXNU-tb710fu show 55f9a98^:package/{Tb710fuLiveLog,Tb710fuAudio,Tb710fuPlatformServices}/** → 恢复 58 个包源码文件。
+  curl 下载 microsoft/mu_plus@b8d46c71 的 5 个 QR 编码器源文件，逐一 sha256 核对 diagnostics/early-report/qr-sources.json。
+  curl 下载 makerjackie/onesend@39e95ce5 receiver，sha256=fd94d7f2… 与脚本 pin 一致。
+  CC=gcc / --cc gcc 重跑 host 检查；unixnu status --json 复核 patch_order=95。
+实际输出/文件行号：
+  check_live_console_capture.py：RC=0，18 production serial/PE capture 用例 PASS。
+  check_ramoops_snapshot.py：RC=0，10 production ramoops snapshot 用例 PASS。
+  check_live_xnu_adapter.py：RC=0，21 LiveXnu adapter groups（15 invalid video cases）PASS。
+  check_live_log_display.py：RC=0，LiveDisplay 精确上游 bands/BGRA QR/ASCII 边界 PASS，输出各源码 SHA-256。
+  check-tb710fu-audio-host.py：RC=0，309 checks，0 failures。
+  check-tb710fu-platform-host.py：RC=0，backlight/thermal/platform-services 与 devicetree bases PASS。
+  check_live_log_qr.py：RC=0，真实 pinned Mu 编码器、64 重复帧、26 传输帧、ASan/UBSan 与命名空间检查 PASS。
+  check_live_log_protocol.py：RC=1，Node.js is required；构建机无 node/nodejs/bun/deno/qjs。便携 Node 下载两次在网络截断（13 MiB、17 MiB，目标 25,738,964 B），未安装系统包。
+成功/失败计数与停点：
+  7/7 个本轮可恢复的检查通过；唯一剩余 live log 协议检查停在构建机无 JS 运行时，receiver 已本地保存且哈希正确。
+  恢复文件没有进入 board patch_series：unixnu status --json 的 patch_order 仍为 95。
+  G0/G1 仍 PENDING，G2 继续 blocked；未改参考仓源码。
+新增或修改的文件路径：
+  patches/xnu/**（56 个历史补丁）、package/Tb710fuLiveLog/**、package/Tb710fuAudio/**、package/Tb710fuPlatformServices/**、STATE.md。
+  .local/early-fault-qr/**（gitignored）包含 QR 上游源码、OneSend receiver 与未完成的 Node 下载。
+下一门禁：
+  真机接入后完成 G0-D；live log 协议检查待构建机具备 Node.js 后重跑，不伪造 JS 运行时。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
