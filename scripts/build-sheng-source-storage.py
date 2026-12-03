@@ -44,11 +44,18 @@ def weak_defaults(source):
     pending = None
     for line in raw.splitlines():
         text = line.strip()
-        if pending is None and text.startswith('extern '):
-            pending = text
-        elif pending is not None:
-            pending += ' ' + text
-        if pending is not None and pending.endswith('__attribute__((weak_import));'):
+        if pending is None:
+            if text.startswith('extern '):
+                pending = text
+                if pending.endswith('__attribute__((weak_import));'):
+                    declarations.append(pending)
+                    pending = None
+            continue
+        if text.startswith('#'):
+            pending = None
+            continue
+        pending += ' ' + text
+        if pending.endswith('__attribute__((weak_import));'):
             declarations.append(pending)
             pending = None
     lines = []
