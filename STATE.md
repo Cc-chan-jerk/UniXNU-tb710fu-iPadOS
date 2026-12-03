@@ -44,6 +44,7 @@ TB710FU iPadOS 27 执行契约预检
   OK  核心哈希一致：scripts/verify-doc-contract.py
   OK  核心哈希一致：scripts/tb.sh
   OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+  OK  核心哈希一致：.gitattributes
   OK  哈希一致：00-iPadOS27移植方案-v2.md
   OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
   OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
@@ -69,7 +70,7 @@ TB710FU iPadOS 27 执行契约预检
   OK  参考仓库干净：UniXNU-zorn
   OK  参考仓库干净：tb710fu-hyperos
   OK  参考仓库干净：tb710fu-macos
-结果：PASS（30 项）。允许在当前阶段 G0 内工作。
+结果：PASS（31 项）。允许在当前阶段 G0 内工作。
 exit=0
 ```
 
