@@ -1007,6 +1007,27 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 15:05 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 最终链接符号归因与时间预测
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：按链接日志统计 202 条未定义符号的唯一数与引用来源，给出 kernel.macho 的现实时间窗口。
+实际命令：
+  解析 logs/kernel.log 的 `"sym", referenced from:` 块，按 lib*.a(obj) 归因；统计唯一符号数与前缀；核对 A750/display/source-storage 三类来源。
+实际输出/文件行号：
+  202 条唯一符号；145 条来自 libTb710fuA750.a(NativeAdrenoPublish.o)，占 71.8%，绝大多数是 _RESERVEDOSMetaClass/_RESERVEDIOUserClient/_RESERVEDIOService 等 IOKit 基类保留槽。
+  29 条来自 libShengSourceStorage.a（BootDiagExport 11、SourceStorage 7、BootLatencyTrace 5、BootWatchdogPolicy 3、NativeRamBlock 2、BootUiTrace 1）。
+  23 条来自 libTb710fuGopDisplay.a(LegacyDisplayProbe.o)；4 条来自 libTb710fuCdcLog.a(CdcXnu.o)；1 条来自 libArmCpu.a(ArmCpu.o)。
+成功/失败计数与停点：
+  符号归因 202/202；最大头 145 条集中在一个对象；当前仍 0 个 kernel.macho。
+  时间预测：最快 2026-12-03 18:00–20:00；基准 2026-12-03 晚间至 2026-12-04 上午；保守 2026-12-04 全天。条件见 reports/2026-12-03-G2H链接停点.md；kernel.macho 不需要设备，用户态仍需要 G0-D/G4/G5/G6。
+新增或修改的文件路径：
+  reports/2026-12-03-G2H链接停点.md、STATE.md。
+下一门禁：
+  先查 NativeAdrenoPublish.o 与其它 A750 对象的编译命令差异，优先消掉 145 条 _RESERVED*；再替换 sheng LegacyDisplayProbe 为 TB710FU display probe；再处理 source-storage 29 条与 CDC/ArmCpu 剩余。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
