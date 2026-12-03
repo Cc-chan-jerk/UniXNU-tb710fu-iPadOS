@@ -1166,6 +1166,31 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-04 07:39 GMT+8
+阶段：G0（设备侧 PENDING）；G2-H strict prelink 已触发 macOS 构建
+预检输出摘要：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）
+  python3 scripts/preflight-trigger.py   → PASS（28 项）
+本轮目标：用有效 GitHub token 自动触发 macOS strict prelink 构建。
+实际命令：
+  python3 work-trigger/gha.py status   → workflow 439346113 state=disabled_manually，活动/排队 run=0
+  python3 work-trigger/gha.py enable   → HTTP 204
+  python3 work-trigger/gha.py dispatch → HTTP 204（ref=main, check_only=false, core_ref=1377404…）
+实际输出/文件行号：
+  token scopes = repo, workflow（GET /user → 200, login=jerk1996）
+  run #14 id=47229273826 head_sha=cd2b2819e9 event=workflow_dispatch status=in_progress
+  该 head 含：aaba3d6（policy 挂起 + CHECK_ONLY 修正）、a18658d（size_mib 92）、62883f3（check_only=false）、cd2b281
+成功/失败计数与停点：
+  触发 3/3（status/enable/dispatch）；run 已 in_progress。
+  停点：等待 macOS 构建结果；G0 设备侧仍 PENDING（work/ 不存在）。
+新增或修改的文件路径：
+  work-trigger/gha.py、work-trigger/watch_run.py（本地工具，已 gitignore，不落盘凭据）、scripts/g0-device-prep.sh、.gitignore、STATE.md。
+下一门禁：
+  构建完成后按 kernel.json 的 prelink_skipped=false、kernelcache_kexts_added=true 判定 G2-H 通过；
+  G0 设备侧需在构建机执行 scripts/g0-device-prep.sh（check + backup），齐备后才进入 G4 刷机。
+```
+
+```text
 日期时间：2026-12-03 23:54 GMT+8
 阶段：G0（设备侧 PENDING）；G2-H strict prelink 停点解除
 预检输出摘要：改动前 PASS（34 项）；改动后重跑结果见下方新记录。
