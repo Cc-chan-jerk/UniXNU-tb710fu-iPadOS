@@ -326,7 +326,12 @@ def main() -> None:
         is_cpp = source.suffix == '.cpp'
         record = cpp_record if is_cpp else c_record
         obj = out / (source.stem + '.o')
-        cmd = build_compile_cmd(record, source, obj, includes, [], is_cpp)
+        # Native iPadOS XNU builds with APPLE_KEXT_VTABLE_PADDING=0. The Linux
+        # fakeroot SDK otherwise selects the macOS/iOS-simulator padding=1 path,
+        # which makes every IOKit subclass vtable reference _RESERVED* slots the
+        # native kernel does not define.
+        cmd = build_compile_cmd(record, source, obj, includes,
+                                ['-DTARGET_OS_IPHONE=1', '-DTARGET_OS_SIMULATOR=0'], is_cpp)
         res = subprocess.run(cmd, cwd=record['directory'], text=True,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         (out / (source.stem + '.log')).write_text(res.stdout)
