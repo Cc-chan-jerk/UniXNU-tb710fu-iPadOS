@@ -1,0 +1,1546 @@
+{
+  "format": "MH_FILESET",
+  "inputs": {
+    "kernelcache_sha256": "38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a",
+    "native_sha256": "5feac06714187576b9bcb7227e6720eaccc7406a1e2844068963417456404603",
+    "entry": "com.apple.kernel"
+  },
+  "matcher_version": 8,
+  "matcher_signature": "eaa74d9828bee9582bb69a8e8df9140daa5b06628742dce65b4f39ca5c4c9ea4",
+  "reference_sha256": "b89caeee11a4c0d94d465c3f1268eadc971e7c39908b13d3a5e1bb06d3e9d1be",
+  "closure": [
+    "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib",
+    "com.apple.driver.AppleARMPlatform",
+    "com.apple.driver.AppleARMWatchdogTimer",
+    "com.apple.driver.AppleAudioClockLibs",
+    "com.apple.driver.AppleEffaceableStorage",
+    "com.apple.driver.AppleIISController",
+    "com.apple.driver.AppleM2ScalerCSCDriver",
+    "com.apple.driver.AppleMobileFileIntegrity",
+    "com.apple.driver.ApplePMGR",
+    "com.apple.driver.IODARTFamily",
+    "com.apple.filesystems.apfs",
+    "com.apple.iokit.CoreAnalyticsFamily",
+    "com.apple.iokit.IOAVFamily",
+    "com.apple.iokit.IOAudio2Family",
+    "com.apple.iokit.IOCECFamily",
+    "com.apple.iokit.IOCryptoAcceleratorFamily",
+    "com.apple.iokit.IOGPUFamily",
+    "com.apple.iokit.IOHDCPFamily",
+    "com.apple.iokit.IOHIDEventDriver",
+    "com.apple.iokit.IOHIDFamily",
+    "com.apple.iokit.IOMobileGraphicsFamily",
+    "com.apple.iokit.IOReportFamily",
+    "com.apple.iokit.IOSlowAdaptiveClockingFamily",
+    "com.apple.iokit.IOStorageFamily",
+    "com.apple.iokit.IOSurface",
+    "com.apple.kec.Libm",
+    "com.apple.kec.corecrypto",
+    "com.apple.kext.AppleMatch",
+    "com.apple.kext.CoreTrust",
+    "com.apple.kpi.bsd",
+    "com.apple.kpi.dsep",
+    "com.apple.kpi.iokit",
+    "com.apple.kpi.libkern",
+    "com.apple.kpi.mach",
+    "com.apple.kpi.private",
+    "com.apple.kpi.unsupported",
+    "com.apple.security.AppleImage4",
+    "com.apple.security.Image4",
+    "com.apple.security.sandbox"
+  ],
+  "collection_base": "0xfffffff007004000",
+  "collection_slide": "0x1f000000000",
+  "native_link_address": "0xfffffff007004000",
+  "statistics": {
+    "segment_layout": {
+      "__TEXT": {
+        "old": "0xfffffff007004000",
+        "new": "0xfffffff007184000",
+        "size": "0x1b0000"
+      },
+      "__DATA_CONST": {
+        "old": "0xfffffff0071b4000",
+        "new": "0xfffffff007de4000",
+        "size": "0x12c000"
+      },
+      "__TEXT_EXEC": {
+        "old": "0xfffffff0072e0000",
+        "new": "0xfffffff00ac84000",
+        "size": "0xa78000"
+      },
+      "__KLD": {
+        "old": "0xfffffff007d58000",
+        "new": "0xfffffff00b6fc000",
+        "size": "0x4000"
+      },
+      "__LASTDATA_CONST": {
+        "old": "0xfffffff007d5c000",
+        "new": "0xfffffff007f10000",
+        "size": "0x4000"
+      },
+      "__LAST": {
+        "old": "0xfffffff007d60000",
+        "new": "0xfffffff00b700000",
+        "size": "0x0"
+      },
+      "__KLDDATA": {
+        "old": "0xfffffff007d60000",
+        "new": "0xfffffff00caf4000",
+        "size": "0x8000"
+      },
+      "__DATA": {
+        "old": "0xfffffff007d68000",
+        "new": "0xfffffff00b834000",
+        "size": "0x1e0000"
+      },
+      "__BOOTDATA": {
+        "old": "0xfffffff007f48000",
+        "new": "0xfffffff00cafc000",
+        "size": "0xd4000"
+      },
+      "__PRELINK_TEXT": {
+        "old": "0xfffffff004004000",
+        "new": "0xfffffff00b700000",
+        "size": "0x0"
+      },
+      "__PRELINK_INFO": {
+        "old": "0xfffffff00801c000",
+        "new": "0xfffffff00b700000",
+        "size": "0x0"
+      },
+      "__PLK_TEXT_EXEC": {
+        "old": "0xfffffff00801c000",
+        "new": "0xfffffff00b700000",
+        "size": "0x0"
+      },
+      "__PRELINK_DATA": {
+        "old": "0xfffffff00801c000",
+        "new": "0xfffffff00ba14000",
+        "size": "0x0"
+      },
+      "__PLK_DATA_CONST": {
+        "old": "0xfffffff00801c000",
+        "new": "0xfffffff00b700000",
+        "size": "0x0"
+      },
+      "__PLK_LLVM_COV": {
+        "old": "0xfffffff00801c000",
+        "new": "0xfffffff00b700000",
+        "size": "0x0"
+      },
+      "__PLK_LINKEDIT": {
+        "old": "0xfffffff00801c000",
+        "new": "0xfffffff00b700000",
+        "size": "0x0"
+      },
+      "__LINKINFO": {
+        "old": "0xfffffff00801c000",
+        "new": "0xfffffff00bc58000",
+        "size": "0x48000"
+      },
+      "__LINKEDIT": {
+        "old": "0xfffffff008064000",
+        "new": "0xfffffff00bca0000",
+        "size": "0x9ec000"
+      }
+    },
+    "native_original_branches_rebound": 215,
+    "native_split_relocations": {
+      "kind_4": 53,
+      "kind_3": 17188,
+      "pointers": 106889,
+      "kind_5": 155858,
+      "kind_6": 166192,
+      "kind_7": 2469
+    },
+    "native_chain_sites": 106889,
+    "old_kernel_sites_dropped": 46666,
+    "unselected_chain_sites_dropped": 483445,
+    "kext_chain_sites_kept": 86544,
+    "kext_pointers_rebound": 48759,
+    "closure_pointers_unmapped": 2,
+    "inline_data_pools_preserved": 6,
+    "inline_data_bytes_preserved": 7204,
+    "component_hmacs": {
+      "com.apple.kec.corecrypto": "e727652a5e1d1a8795f8de36afa043fc2211b469ef3487c86c93dc3704860aec"
+    },
+    "corecrypto_hmac_sha256": "131b9faf834ab51e75dd56f5ae6d5c5c412b99e24f89d37ad7e4d369057819be",
+    "unselected_entries_dropped": 276,
+    "native_base": "0xfffffff007184000",
+    "native_fileoff": "0x180000"
+  },
+  "native_original_branches": [
+    {
+      "symbol": "__ZN15IOAcceleratorESC2EPK11OSMetaClass",
+      "source": "0xfffffff00b610b78",
+      "target": "0xfffffff00a14d990",
+      "owner": "com.apple.iokit.IOGPUFamily"
+    },
+    {
+      "symbol": "__ZN15IOAcceleratorESD2Ev",
+      "source": "0xfffffff00b610b80",
+      "target": "0xfffffff00a14da00",
+      "owner": "com.apple.iokit.IOGPUFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy13setPropertiesEP8OSObject",
+      "source": "0xfffffff00b5cbbbc",
+      "target": "0xfffffff00a290038",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque168_183070Ev",
+      "source": "0xfffffff00b5cbbc4",
+      "target": "0xfffffff00a2978f4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque169_175910Ev",
+      "source": "0xfffffff00b5cbbcc",
+      "target": "0xfffffff00a2978fc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque170_100806Ev",
+      "source": "0xfffffff00b5cbbd4",
+      "target": "0xfffffff00a297904",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque171_145616Ev",
+      "source": "0xfffffff00b5cbbdc",
+      "target": "0xfffffff00a28a9a0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque172_149560Ev",
+      "source": "0xfffffff00b5cbbe4",
+      "target": "0xfffffff00a28cc44",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque173_126335Ev",
+      "source": "0xfffffff00b5cbbec",
+      "target": "0xfffffff00a28cd70",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque174_143760Ev",
+      "source": "0xfffffff00b5cbbf4",
+      "target": "0xfffffff00a28cd78",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque175_310413Ev",
+      "source": "0xfffffff00b5cbbfc",
+      "target": "0xfffffff00a28cdb4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque176_112392Ev",
+      "source": "0xfffffff00b5cbc04",
+      "target": "0xfffffff00a28cde8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque177_336970Ev",
+      "source": "0xfffffff00b5cbc0c",
+      "target": "0xfffffff00a290308",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque178_127563Ev",
+      "source": "0xfffffff00b5cbc14",
+      "target": "0xfffffff00a28d864",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque179_433481Ev",
+      "source": "0xfffffff00b5cbc1c",
+      "target": "0xfffffff00a28db74",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque180_105551Ev",
+      "source": "0xfffffff00b5cbc24",
+      "target": "0xfffffff00a28e37c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque181_104259Ev",
+      "source": "0xfffffff00b5cbc2c",
+      "target": "0xfffffff00a28fd3c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque182_163895Ev",
+      "source": "0xfffffff00b5cbc34",
+      "target": "0xfffffff00a293fac",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque183_122311Ev",
+      "source": "0xfffffff00b5cbc3c",
+      "target": "0xfffffff00a294088",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque184_100232Ev",
+      "source": "0xfffffff00b5cbc44",
+      "target": "0xfffffff00a297910",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque185_166234Ev",
+      "source": "0xfffffff00b5cbc4c",
+      "target": "0xfffffff00a29351c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque187_160122Ev",
+      "source": "0xfffffff00b5cbc54",
+      "target": "0xfffffff00a29352c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque188_200749Ev",
+      "source": "0xfffffff00b5cbc5c",
+      "target": "0xfffffff00a293d08",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque189_315084Ev",
+      "source": "0xfffffff00b5cbc64",
+      "target": "0xfffffff00a28cdc4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque191_171191Ev",
+      "source": "0xfffffff00b5cbc6c",
+      "target": "0xfffffff00a293e44",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque192_264785Ev",
+      "source": "0xfffffff00b5cbc74",
+      "target": "0xfffffff00a293ea8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque193_111829Ev",
+      "source": "0xfffffff00b5cbc7c",
+      "target": "0xfffffff00a29353c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque194_116034Ev",
+      "source": "0xfffffff00b5cbc84",
+      "target": "0xfffffff00a293748",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque195_184838Ev",
+      "source": "0xfffffff00b5cbc8c",
+      "target": "0xfffffff00a293aa8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque196_109499Ev",
+      "source": "0xfffffff00b5cbc94",
+      "target": "0xfffffff00a293c84",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque197_374540Ev",
+      "source": "0xfffffff00b5cbc9c",
+      "target": "0xfffffff00a2936a4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque198_131021Ev",
+      "source": "0xfffffff00b5cbca4",
+      "target": "0xfffffff00a2923b8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque199_217438Ev",
+      "source": "0xfffffff00b5cbcac",
+      "target": "0xfffffff00a2923c8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque200_165201Ev",
+      "source": "0xfffffff00b5cbcb4",
+      "target": "0xfffffff00a2923d8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque201_197509Ev",
+      "source": "0xfffffff00b5cbcbc",
+      "target": "0xfffffff00a292508",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque202_183060Ev",
+      "source": "0xfffffff00b5cbcc4",
+      "target": "0xfffffff00a2923f8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque203_115630Ev",
+      "source": "0xfffffff00b5cbccc",
+      "target": "0xfffffff00a2923e8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque204_169029Ev",
+      "source": "0xfffffff00b5cbcd4",
+      "target": "0xfffffff00a292428",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque205_104749Ev",
+      "source": "0xfffffff00b5cbcdc",
+      "target": "0xfffffff00a292408",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque206_110667Ev",
+      "source": "0xfffffff00b5cbce4",
+      "target": "0xfffffff00a292418",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque207_106009Ev",
+      "source": "0xfffffff00b5cbcec",
+      "target": "0xfffffff00a292458",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque208_155571Ev",
+      "source": "0xfffffff00b5cbcf4",
+      "target": "0xfffffff00a292494",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque209_129156Ev",
+      "source": "0xfffffff00b5cbcfc",
+      "target": "0xfffffff00a2924a4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque210_132058Ev",
+      "source": "0xfffffff00b5cbd04",
+      "target": "0xfffffff00a2924f8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque211_144594Ev",
+      "source": "0xfffffff00b5cbd0c",
+      "target": "0xfffffff00a292510",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque212_128576Ev",
+      "source": "0xfffffff00b5cbd14",
+      "target": "0xfffffff00a29272c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque213_229343Ev",
+      "source": "0xfffffff00b5cbd1c",
+      "target": "0xfffffff00a291088",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque215_385862Ev",
+      "source": "0xfffffff00b5cbd24",
+      "target": "0xfffffff00a29791c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque217_221667Ev",
+      "source": "0xfffffff00b5cbd2c",
+      "target": "0xfffffff00a292e88",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque218_143571Ev",
+      "source": "0xfffffff00b5cbd34",
+      "target": "0xfffffff00a292f78",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque219_197673Ev",
+      "source": "0xfffffff00b5cbd3c",
+      "target": "0xfffffff00a293094",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque220_192223Ev",
+      "source": "0xfffffff00b5cbd44",
+      "target": "0xfffffff00a28ab74",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque221_266398Ev",
+      "source": "0xfffffff00b5cbd4c",
+      "target": "0xfffffff00a28acb4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque222_197832Ev",
+      "source": "0xfffffff00b5cbd54",
+      "target": "0xfffffff00a297928",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque223_319690Ev",
+      "source": "0xfffffff00b5cbd5c",
+      "target": "0xfffffff00a297938",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque224_140263Ev",
+      "source": "0xfffffff00b5cbd64",
+      "target": "0xfffffff00a28d9b0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque225_145745Ev",
+      "source": "0xfffffff00b5cbd6c",
+      "target": "0xfffffff00a296e38",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque226_170734Ev",
+      "source": "0xfffffff00b5cbd74",
+      "target": "0xfffffff00a296e44",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque227_154445Ev",
+      "source": "0xfffffff00b5cbd7c",
+      "target": "0xfffffff00a296e54",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque228_121163Ev",
+      "source": "0xfffffff00b5cbd84",
+      "target": "0xfffffff00a297948",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque229_334550Ev",
+      "source": "0xfffffff00b5cbd8c",
+      "target": "0xfffffff00a297958",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque230_374177Ev",
+      "source": "0xfffffff00b5cbd94",
+      "target": "0xfffffff00a297968",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque231_131072Ev",
+      "source": "0xfffffff00b5cbd9c",
+      "target": "0xfffffff00a297978",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque232_101963Ev",
+      "source": "0xfffffff00b5cbda4",
+      "target": "0xfffffff00a297988",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque233_115208Ev",
+      "source": "0xfffffff00b5cbdac",
+      "target": "0xfffffff00a297998",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque234_137146Ev",
+      "source": "0xfffffff00b5cbdb4",
+      "target": "0xfffffff00a2979a8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque235_113549Ev",
+      "source": "0xfffffff00b5cbdbc",
+      "target": "0xfffffff00a2979b8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque236_227444Ev",
+      "source": "0xfffffff00b5cbdc4",
+      "target": "0xfffffff00a2979c8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque237_151608Ev",
+      "source": "0xfffffff00b5cbdcc",
+      "target": "0xfffffff00a2979d8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque238_131083Ev",
+      "source": "0xfffffff00b5cbdd4",
+      "target": "0xfffffff00a2979e8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque239_131923Ev",
+      "source": "0xfffffff00b5cbddc",
+      "target": "0xfffffff00a296e64",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque240_164678Ev",
+      "source": "0xfffffff00b5cbde4",
+      "target": "0xfffffff00a296f30",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque241_113546Ev",
+      "source": "0xfffffff00b5cbdec",
+      "target": "0xfffffff00a2933c8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque242_222763Ev",
+      "source": "0xfffffff00b5cbdf4",
+      "target": "0xfffffff00a295794",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque243_205489Ev",
+      "source": "0xfffffff00b5cbdfc",
+      "target": "0xfffffff00a295618",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque244_134953Ev",
+      "source": "0xfffffff00b5cbe04",
+      "target": "0xfffffff00a295648",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque245_202120Ev",
+      "source": "0xfffffff00b5cbe0c",
+      "target": "0xfffffff00a292438",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque246_173878Ev",
+      "source": "0xfffffff00b5cbe14",
+      "target": "0xfffffff00a292448",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque247_114716Ev",
+      "source": "0xfffffff00b5cbe1c",
+      "target": "0xfffffff00a295658",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque248_129298Ev",
+      "source": "0xfffffff00b5cbe24",
+      "target": "0xfffffff00a295668",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque249_125323Ev",
+      "source": "0xfffffff00b5cbe2c",
+      "target": "0xfffffff00a295678",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque250_276959Ev",
+      "source": "0xfffffff00b5cbe34",
+      "target": "0xfffffff00a295688",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque251_156113Ev",
+      "source": "0xfffffff00b5cbe3c",
+      "target": "0xfffffff00a295628",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque252_170809Ev",
+      "source": "0xfffffff00b5cbe44",
+      "target": "0xfffffff00a295638",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque253_108408Ev",
+      "source": "0xfffffff00b5cbe4c",
+      "target": "0xfffffff00a2979f8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque254_126375Ev",
+      "source": "0xfffffff00b5cbe54",
+      "target": "0xfffffff00a297a00",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque255_151821Ev",
+      "source": "0xfffffff00b5cbe5c",
+      "target": "0xfffffff00a28bdb8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque256_269051Ev",
+      "source": "0xfffffff00b5cbe64",
+      "target": "0xfffffff00a28be50",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque259_118524Ev",
+      "source": "0xfffffff00b5cbe6c",
+      "target": "0xfffffff00a297a0c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque260_127296Ev",
+      "source": "0xfffffff00b5cbe74",
+      "target": "0xfffffff00a297a18",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque262_183416Ev",
+      "source": "0xfffffff00b5cbe7c",
+      "target": "0xfffffff00a297a44",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque263_161875Ev",
+      "source": "0xfffffff00b5cbe84",
+      "target": "0xfffffff00a297a50",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque264_202160Ev",
+      "source": "0xfffffff00b5cbe8c",
+      "target": "0xfffffff00a297a5c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque265_106590Ev",
+      "source": "0xfffffff00b5cbe94",
+      "target": "0xfffffff00a297a68",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque266_170958Ev",
+      "source": "0xfffffff00b5cbe9c",
+      "target": "0xfffffff00a297a74",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque267_131593Ev",
+      "source": "0xfffffff00b5cbea4",
+      "target": "0xfffffff00a297a80",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque268_147344Ev",
+      "source": "0xfffffff00b5cbeac",
+      "target": "0xfffffff00a297a8c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque269_192935Ev",
+      "source": "0xfffffff00b5cbeb4",
+      "target": "0xfffffff00a297a98",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque270_105929Ev",
+      "source": "0xfffffff00b5cbebc",
+      "target": "0xfffffff00a297aa4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque271_105578Ev",
+      "source": "0xfffffff00b5cbec4",
+      "target": "0xfffffff00a297ab0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque272_101136Ev",
+      "source": "0xfffffff00b5cbecc",
+      "target": "0xfffffff00a297abc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque273_138431Ev",
+      "source": "0xfffffff00b5cbed4",
+      "target": "0xfffffff00a297ac8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque274_178343Ev",
+      "source": "0xfffffff00b5cbedc",
+      "target": "0xfffffff00a297ad0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque275_311238Ev",
+      "source": "0xfffffff00b5cbee4",
+      "target": "0xfffffff00a297ae0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque276_144887Ev",
+      "source": "0xfffffff00b5cbeec",
+      "target": "0xfffffff00a297aec",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque277_207905Ev",
+      "source": "0xfffffff00b5cbef4",
+      "target": "0xfffffff00a297afc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque278_284055Ev",
+      "source": "0xfffffff00b5cbefc",
+      "target": "0xfffffff00a292da8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque279_214042Ev",
+      "source": "0xfffffff00b5cbf04",
+      "target": "0xfffffff00a292da0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque280_158164Ev",
+      "source": "0xfffffff00b5cbf0c",
+      "target": "0xfffffff00a2978ec",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque281_129432Ev",
+      "source": "0xfffffff00b5cbf14",
+      "target": "0xfffffff00a297b08",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque282_103584Ev",
+      "source": "0xfffffff00b5cbf1c",
+      "target": "0xfffffff00a297b10",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque283_145135Ev",
+      "source": "0xfffffff00b5cbf24",
+      "target": "0xfffffff00a297b1c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque284_102501Ev",
+      "source": "0xfffffff00b5cbf2c",
+      "target": "0xfffffff00a297b28",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque285_171471Ev",
+      "source": "0xfffffff00b5cbf34",
+      "target": "0xfffffff00a297b34",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque286_121477Ev",
+      "source": "0xfffffff00b5cbf3c",
+      "target": "0xfffffff00a297b40",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque287_110261Ev",
+      "source": "0xfffffff00b5cbf44",
+      "target": "0xfffffff00a297b4c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque288_178237Ev",
+      "source": "0xfffffff00b5cbf4c",
+      "target": "0xfffffff00a297b54",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque289_235518Ev",
+      "source": "0xfffffff00b5cbf54",
+      "target": "0xfffffff00a297b64",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque290_361668Ev",
+      "source": "0xfffffff00b5cbf5c",
+      "target": "0xfffffff00a297b6c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque291_100285Ev",
+      "source": "0xfffffff00b5cbf64",
+      "target": "0xfffffff00a297b7c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque292_368667Ev",
+      "source": "0xfffffff00b5cbf6c",
+      "target": "0xfffffff00a297b8c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque293_119533Ev",
+      "source": "0xfffffff00b5cbf74",
+      "target": "0xfffffff00a297b9c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque294_230204Ev",
+      "source": "0xfffffff00b5cbf7c",
+      "target": "0xfffffff00a297bac",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque295_144629Ev",
+      "source": "0xfffffff00b5cbf84",
+      "target": "0xfffffff00a297bbc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque296_165567Ev",
+      "source": "0xfffffff00b5cbf8c",
+      "target": "0xfffffff00a297bcc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque297_144699Ev",
+      "source": "0xfffffff00b5cbf94",
+      "target": "0xfffffff00a297bdc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque298_214493Ev",
+      "source": "0xfffffff00b5cbf9c",
+      "target": "0xfffffff00a297bec",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque299_102323Ev",
+      "source": "0xfffffff00b5cbfa4",
+      "target": "0xfffffff00a297bfc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque300_228840Ev",
+      "source": "0xfffffff00b5cbfac",
+      "target": "0xfffffff00a297c0c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque301_100030Ev",
+      "source": "0xfffffff00b5cbfb4",
+      "target": "0xfffffff00a297c1c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque302_123941Ev",
+      "source": "0xfffffff00b5cbfbc",
+      "target": "0xfffffff00a297c2c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque303_209138Ev",
+      "source": "0xfffffff00b5cbfc4",
+      "target": "0xfffffff00a297c3c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque304_110681Ev",
+      "source": "0xfffffff00b5cbfcc",
+      "target": "0xfffffff00a297858",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque306_118548Ev",
+      "source": "0xfffffff00b5cbfd4",
+      "target": "0xfffffff00a290320",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque308_157774Ev",
+      "source": "0xfffffff00b5cbfdc",
+      "target": "0xfffffff00a290334",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque309_264320Ev",
+      "source": "0xfffffff00b5cbfe4",
+      "target": "0xfffffff00a290340",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque310_106180Ev",
+      "source": "0xfffffff00b5cbfec",
+      "target": "0xfffffff00a290328",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque311_106794Ev",
+      "source": "0xfffffff00b5cbff4",
+      "target": "0xfffffff00a297c44",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque314_206170Ev",
+      "source": "0xfffffff00b5cbffc",
+      "target": "0xfffffff00a2923ac",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque315_100207Ev",
+      "source": "0xfffffff00b5cc004",
+      "target": "0xfffffff00a297c78",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque317_192019Ev",
+      "source": "0xfffffff00b5cc00c",
+      "target": "0xfffffff00a290bdc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque318_201878Ev",
+      "source": "0xfffffff00b5cc014",
+      "target": "0xfffffff00a28d68c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque320_122564Ev",
+      "source": "0xfffffff00b5cc01c",
+      "target": "0xfffffff00a297c84",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque321_180163Ev",
+      "source": "0xfffffff00b5cc024",
+      "target": "0xfffffff00a2940e0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque322_119200Ev",
+      "source": "0xfffffff00b5cc02c",
+      "target": "0xfffffff00a297c90",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque323_100991Ev",
+      "source": "0xfffffff00b5cc034",
+      "target": "0xfffffff00a291080",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque326_144138Ev",
+      "source": "0xfffffff00b5cc03c",
+      "target": "0xfffffff00a297c98",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque327_233580Ev",
+      "source": "0xfffffff00b5cc044",
+      "target": "0xfffffff00a295884",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque328_232222Ev",
+      "source": "0xfffffff00b5cc04c",
+      "target": "0xfffffff00a295bc0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque329_163714Ev",
+      "source": "0xfffffff00b5cc054",
+      "target": "0xfffffff00a295948",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque330_136307Ev",
+      "source": "0xfffffff00b5cc05c",
+      "target": "0xfffffff00a295de4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque331_104845Ev",
+      "source": "0xfffffff00b5cc064",
+      "target": "0xfffffff00a295ef0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque332_116349Ev",
+      "source": "0xfffffff00b5cc06c",
+      "target": "0xfffffff00a296034",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque333_189183Ev",
+      "source": "0xfffffff00b5cc074",
+      "target": "0xfffffff00a2961c4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque334_122668Ev",
+      "source": "0xfffffff00b5cc07c",
+      "target": "0xfffffff00a296b50",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque335_103936Ev",
+      "source": "0xfffffff00b5cc084",
+      "target": "0xfffffff00a2957fc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque336_123480Ev",
+      "source": "0xfffffff00b5cc08c",
+      "target": "0xfffffff00a29580c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque337_212071Ev",
+      "source": "0xfffffff00b5cc094",
+      "target": "0xfffffff00a297ca0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque338_155111Ev",
+      "source": "0xfffffff00b5cc09c",
+      "target": "0xfffffff00a297cac",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque339_466308Ev",
+      "source": "0xfffffff00b5cc0a4",
+      "target": "0xfffffff00a297cb4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque340_155226Ev",
+      "source": "0xfffffff00b5cc0ac",
+      "target": "0xfffffff00a294668",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque341_238289Ev",
+      "source": "0xfffffff00b5cc0b4",
+      "target": "0xfffffff00a297cbc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque342_192791Ev",
+      "source": "0xfffffff00b5cc0bc",
+      "target": "0xfffffff00a297cc8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque343_171831Ev",
+      "source": "0xfffffff00b5cc0c4",
+      "target": "0xfffffff00a295578",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque344_182456Ev",
+      "source": "0xfffffff00b5cc0cc",
+      "target": "0xfffffff00a297cd4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque345_100209Ev",
+      "source": "0xfffffff00b5cc0d4",
+      "target": "0xfffffff00a297cdc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque346_101225Ev",
+      "source": "0xfffffff00b5cc0dc",
+      "target": "0xfffffff00a297ce4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque347_103492Ev",
+      "source": "0xfffffff00b5cc0e4",
+      "target": "0xfffffff00a297cec",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque348_131044Ev",
+      "source": "0xfffffff00b5cc0ec",
+      "target": "0xfffffff00a297cf4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque349_120339Ev",
+      "source": "0xfffffff00b5cc0f4",
+      "target": "0xfffffff00a297d00",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque350_100169Ev",
+      "source": "0xfffffff00b5cc0fc",
+      "target": "0xfffffff00a297d10",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque351_117947Ev",
+      "source": "0xfffffff00b5cc104",
+      "target": "0xfffffff00a297d20",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque352_192513Ev",
+      "source": "0xfffffff00b5cc10c",
+      "target": "0xfffffff00a297d30",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque353_181438Ev",
+      "source": "0xfffffff00b5cc114",
+      "target": "0xfffffff00a297d40",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque354_138004Ev",
+      "source": "0xfffffff00b5cc11c",
+      "target": "0xfffffff00a28cf3c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque355_149885Ev",
+      "source": "0xfffffff00b5cc124",
+      "target": "0xfffffff00a28bcd0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque356_313714Ev",
+      "source": "0xfffffff00b5cc12c",
+      "target": "0xfffffff00a28d7d0",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque357_105345Ev",
+      "source": "0xfffffff00b5cc134",
+      "target": "0xfffffff00a297d4c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque360_117484Ev",
+      "source": "0xfffffff00b5cc13c",
+      "target": "0xfffffff00a296668",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque361_177585Ev",
+      "source": "0xfffffff00b5cc144",
+      "target": "0xfffffff00a28ad08",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque362_175273Ev",
+      "source": "0xfffffff00b5cc14c",
+      "target": "0xfffffff00a297d58",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque363_152351Ev",
+      "source": "0xfffffff00b5cc154",
+      "target": "0xfffffff00a297d64",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque364_167652Ev",
+      "source": "0xfffffff00b5cc15c",
+      "target": "0xfffffff00a292910",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque365_235792Ev",
+      "source": "0xfffffff00b5cc164",
+      "target": "0xfffffff00a293278",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque367_111779Ev",
+      "source": "0xfffffff00b5cc16c",
+      "target": "0xfffffff00a28b408",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque368_110686Ev",
+      "source": "0xfffffff00b5cc174",
+      "target": "0xfffffff00a2911dc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque369_142120Ev",
+      "source": "0xfffffff00b5cc17c",
+      "target": "0xfffffff00a291298",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque370_148486Ev",
+      "source": "0xfffffff00b5cc184",
+      "target": "0xfffffff00a2912dc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque371_134980Ev",
+      "source": "0xfffffff00b5cc18c",
+      "target": "0xfffffff00a297d70",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque372_100634Ev",
+      "source": "0xfffffff00b5cc194",
+      "target": "0xfffffff00a297d7c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque373_197380Ev",
+      "source": "0xfffffff00b5cc19c",
+      "target": "0xfffffff00a297d84",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque374_161462Ev",
+      "source": "0xfffffff00b5cc1a4",
+      "target": "0xfffffff00a297d8c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque376_112303Ev",
+      "source": "0xfffffff00b5cc1ac",
+      "target": "0xfffffff00a297d94",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque377_135624Ev",
+      "source": "0xfffffff00b5cc1b4",
+      "target": "0xfffffff00a293260",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy16opaque378_154060Ev",
+      "source": "0xfffffff00b5cc1bc",
+      "target": "0xfffffff00a29326c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy18systemWillShutdownEj",
+      "source": "0xfffffff00b5cc1c4",
+      "target": "0xfffffff00a28bad8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy24applyStateRequest_248245EP26OriginalLegacyStateRequestb",
+      "source": "0xfffffff00b5cc1cc",
+      "target": "0xfffffff00a2931dc",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy25create_default_fb_surfaceEv",
+      "source": "0xfffffff00b5cc1d4",
+      "target": "0xfffffff00a290998",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy26completeCurrentSwap_136724Ev",
+      "source": "0xfffffff00b5cc1dc",
+      "target": "0xfffffff00a292394",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy27getDisplayDimensions_180353EPjS0_",
+      "source": "0xfffffff00b5cc1e4",
+      "target": "0xfffffff00a297a24",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy4initEP12OSDictionary",
+      "source": "0xfffffff00b5cc1ec",
+      "target": "0xfffffff00a289210",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacy5probeEP9IOServicePi",
+      "source": "0xfffffff00b5cc1f4",
+      "target": "0xfffffff00a289368",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacyC2EPK11OSMetaClass",
+      "source": "0xfffffff00b5cc1fc",
+      "target": "0xfffffff00a288c74",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZN25IOMobileFramebufferLegacyD2Ev",
+      "source": "0xfffffff00b5cc204",
+      "target": "0xfffffff00a288c6c",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "__ZNK25IOMobileFramebufferLegacy11getWorkLoopEv",
+      "source": "0xfffffff00b5cc20c",
+      "target": "0xfffffff00a28cda8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "_native_legacy_set_refresh_properties",
+      "source": "0xfffffff00b5cc214",
+      "target": "0xfffffff00a296ca8",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    },
+    {
+      "symbol": "_native_legacy_surface_allocate",
+      "source": "0xfffffff00b5cc21c",
+      "target": "0xfffffff00a42f464",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_surface_create",
+      "source": "0xfffffff00b5cc224",
+      "target": "0xfffffff00a444a68",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_surface_descriptor",
+      "source": "0xfffffff00b5cc22c",
+      "target": "0xfffffff00a4330a4",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_surface_format",
+      "source": "0xfffffff00b5cc234",
+      "target": "0xfffffff00a433190",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_surface_height",
+      "source": "0xfffffff00b5cc23c",
+      "target": "0xfffffff00a4331b4",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_surface_planes",
+      "source": "0xfffffff00b5cc244",
+      "target": "0xfffffff00a4331fc",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_surface_stride",
+      "source": "0xfffffff00b5cc24c",
+      "target": "0xfffffff00a4331cc",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_surface_width",
+      "source": "0xfffffff00b5cc254",
+      "target": "0xfffffff00a4331a8",
+      "owner": "com.apple.iokit.IOSurface"
+    },
+    {
+      "symbol": "_native_legacy_vsync_notify",
+      "source": "0xfffffff00b5cc25c",
+      "target": "0xfffffff00a292ad4",
+      "owner": "com.apple.iokit.IOMobileGraphicsFamily"
+    }
+  ],
+  "missing": {
+    "com.apple.driver.AppleARMWatchdogTimer": {
+      "0xfffffff0070446a8": 1
+    },
+    "com.apple.iokit.IOHIDFamily": {
+      "0xfffffff00b8b3ce8": 1
+    }
+  },
+  "stubbed": {
+    "com.apple.driver.AppleARMPlatform": {
+      "0xfffffff00aebcc3c": 1,
+      "0xfffffff00aebdee4": 1,
+      "0xfffffff00aebdef4": 1,
+      "0xfffffff00b433e68": 1,
+      "0xfffffff00b4ca1d0": 1,
+      "0xfffffff00b4ca260": 1,
+      "0xfffffff00b4ca2e8": 1
+    },
+    "com.apple.driver.AppleARMWatchdogTimer": {
+      "0xfffffff00ad53f60": 1,
+      "0xfffffff00aebdee4": 1
+    },
+    "com.apple.driver.AppleM2ScalerCSCDriver": {
+      "0xfffffff00ad94128": 1
+    },
+    "com.apple.driver.ApplePMGR": {
+      "0xfffffff00ad6df18": 1,
+      "0xfffffff00ad6e204": 1,
+      "0xfffffff00aec6048": 1
+    },
+    "com.apple.filesystems.apfs": {
+      "0xfffffff00ad94128": 1
+    },
+    "com.apple.iokit.IOAVFamily": {
+      "0xfffffff00ad94128": 1
+    },
+    "com.apple.iokit.IOCryptoAcceleratorFamily": {
+      "0xfffffff00aec5fe0": 1
+    },
+    "com.apple.iokit.IOGPUFamily": {
+      "0xfffffff00ad94e9c": 1,
+      "0xfffffff00ae14d08": 1
+    },
+    "com.apple.iokit.IOHDCPFamily": {
+      "0xfffffff00ad94128": 1
+    },
+    "com.apple.iokit.IOSurface": {
+      "0xfffffff00b4b6724": 1
+    },
+    "com.apple.security.AppleImage4": {
+      "0xfffffff00b5a3ba8": 1
+    },
+    "com.apple.security.Image4": {
+      "0xfffffff00b2a1694": 1,
+      "0xfffffff00b2a170c": 1,
+      "0xfffffff00b2a1778": 1,
+      "0xfffffff00b2a1798": 1
+    },
+    "com.apple.security.sandbox": {
+      "0xfffffff00ad94128": 1
+    }
+  },
+  "stub_symbol": "_unixnu_fileset_unmapped",
+  "personalities_dropped": [
+    "com.apple.security.Image4"
+  ],
+  "early_security_init": {
+    "com.apple.driver.AppleMobileFileIntegrity": "0xfffffe00092551ac"
+  },
+  "missing_address_space": "output collection",
+  "mapping_complete": false,
+  "runtime_qualified": false,
+  "loadable": false,
+  "candidate_bytes": 96256000,
+  "candidate_sha256": "7a98fe222bf342bb72a954754053d558250173d0b144a3ef42cff66a7f4f22b6",
+  "kernelcache": "/Users/runner/work/_temp/kernelcache.decompressed",
+  "native": "/Users/runner/work/UniXNU-tb710fu-iPadOS/UniXNU-tb710fu-iPadOS/UniXNU/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27/tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf",
+  "map": "/Users/runner/work/UniXNU-tb710fu-iPadOS/UniXNU-tb710fu-iPadOS/UniXNU/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27/kernel/kernel.map.json",
+  "output": "/Users/runner/work/UniXNU-tb710fu-iPadOS/UniXNU-tb710fu-iPadOS/UniXNU/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27/kernel/kernel.macho",
+  "candidate_written": true,
+  "allow_missing": true
+}
