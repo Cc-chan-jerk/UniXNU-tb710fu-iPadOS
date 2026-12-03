@@ -404,13 +404,13 @@ run([llvm / 'llvm-objcopy', '--remove-section=__DATA,__mod_init_func', '--global
 # video, Bluetooth, Ethernet, AES) are intentionally not part of this archive;
 # TB710FU's own archives provide the board hardware.
 input_objects = []
-# TB710FU board display support (CDC shell report / frame commands), same model hardware layer.
-compile_cpp(ROOT / 'kits/sheng/GopDisplaySupport.cpp', OUT / 'GopDisplaySupport.o')
+# TB710FU iPadOS CDC display report (real NativeLegacyDisplay counters).
+compile_cpp(ROOT / 'kits/sheng/Tb710fuGopDisplayReport.c', OUT / 'Tb710fuGopDisplayReport.o')
 archive = OUT / 'libTb710fuGopDisplay.a'
 archive.unlink(missing_ok=True)
 run(['xcrun', 'ar', 'rcs', archive, late, OUT / 'original-bindings.o', OUT / 'original-addresses.o',
      OUT / 'LegacyDisplayProbe.o', OUT / 'LegacyDisplaySupport27.o', gop_late,
-     OUT / 'GopDisplaySupport.o', OUT / 'KeyStoreProbe.o', keyevents_late, *input_objects])
+     OUT / 'Tb710fuGopDisplayReport.o', OUT / 'KeyStoreProbe.o', keyevents_late, *input_objects])
 sources = [ROOT / 'drivers/GopFramebuffer/NativeLegacyDisplay.cpp', ROOT / 'drivers/GopFramebuffer/NativeLegacyRequest.h',
            ROOT / 'drivers/GopFramebuffer/NativeGOPPresenter.cpp', ROOT / 'drivers/GopFramebuffer/NativeGOPWire.h',
            ROOT / 'drivers/GopFramebuffer/NativeHalfCodes.h', ROOT / 'drivers/GopFramebuffer/NativeLatchSchedule.h',
