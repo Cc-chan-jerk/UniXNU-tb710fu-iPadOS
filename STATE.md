@@ -781,6 +781,29 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 13:56 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 显示栈纠偏继续
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项），完整输出见本文件 13:43 预检记录。
+本轮目标：撤出 sheng SM8550 display 路径，改用 TB710FU SM8650 硬件层与 24A446 ABI 继续 G2-H。
+实际命令：
+  恢复 TB710FU 硬件 archive 集；A750 切到 24A446 fixture 与 ios target；新增 check-tb710fu-gop-abi-ipados.py 与 build-tb710fu-ipados-gop-display.py；按当前框架源码修正 5 处 display patch 锚点。
+  重跑 unixnu kernel 多次，逐项解除 source-storage、A750、display patch 锚点停点；保留 archive-10 编译错误日志。
+  写 reports/2026-12-03-G2H显示栈路线分叉.md。
+实际输出/文件行号：
+  scripts/build-tb710fu-a750.py:190-199 改 24A446 fixture / ios target / 24A446 build。
+  scripts/build-tb710fu-ipados-gop-display.py:32,947-974 改 24A446 fixture 与 iPadOS 结构校验；:532-560,561-577,611-639,763-787,845-927 为当前框架源码锚点修正。
+  archive-10 仍在 NativeLegacyDisplay.cpp 编译失败：4 处 override 非虚方法、queuedAfter 未声明、collectCompletionReports_204846 未实现导致 NativeLegacyDisplay 为抽象类，共 17 errors。
+成功/失败计数与停点：
+  SM8550 路径撤销 1/1；A750 切 24A446 1/1；root policy 与 archive 01–09 通过；package.sh --check RC=0。
+  当前停点：TB710FU macOS display 源码变换不适配 24A446 家族 ABI；未产出 kernel.macho、未 strict prelink、未 payload、未最终镜像、未用户态。
+新增或修改的文件路径：
+  board.toml、configs/tb710fu_ipados27_defconfig、scripts/build-tb710fu-a750.py、scripts/build-tb710fu-ipados-gop-display.py、scripts/check-tb710fu-gop-abi-ipados.py、reports/2026-12-03-G2H显示栈路线分叉.md、STATE.md。
+下一门禁：
+  在 sheng 24A446 display ABI 正确路径（替换 SM8550 平台源）与 TB710FU display 脚本 24A446 重写路线中按最小真实改动选择一条；禁止 weak/空声明绕过 17 errors；打通 archive 10 后再谈 kernel.macho 与 G3-H。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
