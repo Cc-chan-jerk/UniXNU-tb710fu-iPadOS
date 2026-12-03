@@ -1,5 +1,24 @@
 [[source]]
+name = "sm8650"
 kind = "soc"
-name = "sm8550"
-git = "https://github.com/UniXNU/UniXNU-sm8550-common.git"
-commit = "2dc650ca76ae38715cd0712e60a44b14fe251745"
+local = "soc"
+
+[[source]]
+name = "tb710fu"
+kind = "package"
+local = "package"
+
+[[source]]
+name = "ShengUfsPort"
+kind = "refer"
+git = "https://github.com/UniXNU/ShengUfs.git"
+commit = "99d8bcd3e43dd24fc3c8437c67b5d4cc71ab94d0"
+
+# Pinned to the framework's current kits/XnuPrelink gitlink (34c80648...).
+# 440589b0... is an ancestor; 34c80648 adds the 24A446 USB/FairPlay fileset
+# fixes needed by this profile.
+[[source]]
+name = "XnuPrelink"
+kind = "kit"
+git = "https://github.com/UniXNU/XnuPrelink.git"
+commit = "34c80648e10bb08c13c44502e165fab37342049f"
