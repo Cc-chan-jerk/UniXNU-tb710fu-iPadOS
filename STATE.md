@@ -1144,6 +1144,28 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 16:40 GMT+8
+阶段：G0（设备侧 PENDING）；macOS 试错停点，workflow 已禁用
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：在 GitHub macOS 上跑 strict prelink。
+实际命令/结果：
+  4 次 workflow_dispatch；3 次在 1–4 分钟内失败：
+  1) 47065673820：root policy trusted-key.bin 缺失（.gitignore 漏 scripts/policies 白名单）。
+  2) 47065974935：DriverKit SDK 的 Kernel.framework 路径不存在。
+  3) 47066693992：补 iPhoneOS/macOS SDK 候选后仍缺 Kernel.framework。
+  4) 47067377448：llvm-objcopy 不在 PATH。
+  修复后 check-only 47068346699 成功（CRLF 修复 + llvm 安装），但未再触发完整构建。
+成功/失败计数与停点：
+  check-only 1/1 成功；完整构建 0/4；strict prelink 未通过；kernel.macho 仍是 native-only。
+  workflow 已禁用；无 active/queued 任务。
+新增或修改的文件路径：
+  .github/workflows/tb710fu-macos-prelink.yml、scripts/build-tb710fu-macos-prelink.sh、scripts/prepare-storage-headers.py、.gitignore、scripts/policies/ipados-27.0.1-24A446/*、reports/2026-12-03-macOS试错停点.md、STATE.md。
+下一门禁：
+  先做纯静态检查（build-sheng-source-storage.py 工具调用、macOS SDK 路径、iig/llvm-objcopy/xcrun），再经用户明确授权最多一次完整运行；失败只读日志，不自动重试。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
