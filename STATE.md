@@ -284,6 +284,48 @@ TB710FU iPadOS 27 执行契约预检
 exit=0
 ```
 
+```text
+时间：2026-12-03 14:26 GMT+8（用户更正 zorn 为 iPadOS 26 后；方案正文与哈希重算后）
+命令：python3 scripts/verify-doc-contract.py
+TB710FU iPadOS 27 执行契约预检
+  OK  核心哈希一致：AGENTS.md
+  OK  核心哈希一致：docs/EXECUTION_CONTRACT.md
+  OK  核心哈希一致：scripts/verify-doc-contract.py
+  OK  核心哈希一致：scripts/tb.sh
+  OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+  OK  核心哈希一致：.gitattributes
+  OK  哈希一致：00-iPadOS27移植方案-v2.md
+  OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
+  OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
+  OK  当前阶段：G0
+  OK  红线存在：真机 8 GB RAM + 128 GB UFS
+  OK  红线存在：TB_WORK 产物落点
+  OK  红线存在：82944 maxvnodes
+  OK  红线存在：vendor_boot 96 MiB
+  OK  红线存在：写盘 dry-run
+  OK  红线存在：唯一数据分区红线
+  OK  红线存在：300 秒命令上限
+  OK  红线存在：grep -c 精确核对
+  OK  红线存在：上下文压缩后重跑
+  OK  红线存在：遇难题不跳过或删除
+  OK  红线存在：设备无关编译拆分
+  OK  方案正文含：8 GB RAM + 128 GB UFS
+  OK  方案正文含：ipados-27.0.1-24A446
+  OK  方案正文含：固定起点 5,105,064
+  OK  方案正文含：保守窗口
+  OK  方案正文含：设备无关编译
+  OK  最新复核报告含 P0-3 与 TB_WORK 结论
+  OK  TB_WORK 包装器存在并设置工作目录
+  OK  参考仓库干净：UniXNU
+  OK  参考仓库干净：UniXNU-sheng
+  OK  参考仓库干净：UniXNU-tb710fu
+  OK  参考仓库干净：UniXNU-zorn
+  OK  参考仓库干净：tb710fu-hyperos
+  OK  参考仓库干净：tb710fu-macos
+结果：PASS（34 项）。允许在当前阶段 G0 内工作。
+exit=0
+```
+
 ## 证据日志
 
 ```text
@@ -870,6 +912,31 @@ exit=0
   00-iPadOS27移植方案-v2.md、docs/CONTRACT-SHA256SUMS、docs/CONTRACT-CORE-SHA256SUMS、reports/2026-12-03-仓库角色与复用边界再确认.md、STATE.md、.workbuddy/memory/MEMORY.md、C:/Users/gpfei/.workbuddy/user-77eb8c84-5438-441e-84a2-6730c831cc7f-personal/MEMORY.md、.workbuddy/memory/2026-12-03.md。
 下一门禁：
   按修正路线推进 archive 10：以 sheng 24A446 家族 ABI 处理为软件基准、zorn「剥离 sheng 外设」做法为骨架、UniXNU-tb710fu/tb710fu-macos 的 SM8650 硬件驱动接入，核数按 TB710FU 六核；先在 repo/ 取证再改代码，禁止 weak/空声明绕过。
+```
+
+```text
+日期时间：2026-12-03 14:26 GMT+8
+阶段：G0（设备侧仍 PENDING）；用户更正 zorn 的 iPadOS 版本
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:26 预检记录。
+本轮目标：核对用户提出的「zorn 是 iPadOS 26 不是 iPadOS 17」，修正上一轮不完整表述。
+实际命令：
+  完整读取 AGENTS.md、docs/EXECUTION_CONTRACT.md、方案 v2、STATE.md、契约哈希脚本与 reports/ 下 12 份复核报告。
+  列出 zorn profiles/os、docs/、board.toml；全仓 grep ipados-26/iPadOS 26/23F84/ipados-17；核对上游 UniXNU/profiles/os。
+  修正 reports/2026-12-03-仓库角色与复用边界再确认.md、方案 v2:47、项目级与用户级 MEMORY.md、当日日志；重算两份哈希清单；重跑预检。
+实际输出/文件行号：
+  UniXNU/profiles/os/ipados-26.5.2-23F84/profile.toml:2 name；:15-21 IPSW iPad17,3 / j820ap / chip_id 33090 / board_id 12。
+  UniXNU-zorn/docs/build-and-debug.md:28：数字别名 --os 26 解析为 iPadOS 26.5.2（23F84）。
+  docs/evidence/k80-CPU-platform-identity-candidate-2026-11-12.json:25 引用 ipados-26.5.2-23F84 profile；k80-ios26-apfs-data-23g90.json:9,797（ipados26 / official_23F84_board_args）；k80-ios26-built-in-apps-initial-audit.json:2229（profile ipados-26.5.2-23F84）。
+  UniXNU-zorn/board.toml:19 仍为 ipados-17.7.11-21H461（历史默认）；README.md:5 记 iOS 26.6.2 23G90 为 active、iPadOS 17 GPU port 已退役；本地 profiles/os 仅 ios-26.6.2-23G90。
+  docs/CONTRACT-SHA256SUMS 方案哈希 ad7b0c9c… → 8fce6514…；docs/CONTRACT-CORE-SHA256SUMS 中 CONTRACT-SHA256SUMS 哈希 264695f7… → 82f3edba…。
+成功/失败计数与停点：
+  用户更正核对 1/1 成立；报告/方案/记忆修正 4/4；哈希重算 2/2；预检 PASS 34/34。
+  当前停点不变：G2-H archive 10 的 24A446 display ABI 适配；未产出 kernel.macho、未 strict prelink、未 payload、未最终镜像、未用户态。
+新增或修改的文件路径：
+  reports/2026-12-03-仓库角色与复用边界再确认.md、00-iPadOS27移植方案-v2.md、docs/CONTRACT-SHA256SUMS、docs/CONTRACT-CORE-SHA256SUMS、STATE.md、.workbuddy/memory/MEMORY.md、C:/Users/gpfei/.workbuddy/user-77eb8c84-5438-441e-84a2-6730c831cc7f-personal/MEMORY.md、.workbuddy/memory/2026-12-03.md。
+下一门禁：
+  zorn 的 OS 表述统一为三条线（ipados-26.5.2-23F84 / ipados-17.7.11-21H461 / ios-26.6.2-23G90）；archive 10 仍按「sheng 24A446 ABI + zorn 剥离外设 + TB710FU 六核硬件」路线推进，先在 repo/ 取证再改代码。
 ```
 
 ```text
