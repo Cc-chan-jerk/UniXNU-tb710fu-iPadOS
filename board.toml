@@ -29,7 +29,6 @@ archives = [
   "component:AppleKeyStoreState",
   "build-tb710fu-cdc-log.py",
   "build-tb710fu-ipados-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
-  "build-gop-legacy-display-27.py",
   "build-tb710fu-a750.py",
   "build-tb710fu-power.py",
   "build-tb710fu-adsp.py",
