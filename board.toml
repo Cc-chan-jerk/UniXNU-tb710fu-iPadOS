@@ -28,8 +28,8 @@ archives = [
   "component:RamBlock",
   "component:AppleKeyStoreState",
   "build-tb710fu-cdc-log.py",
-  "build-tb710fu-source-storage-archive.py",
-  "build-tb710fu-gop-display.py",
+  "build-sheng-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
+  "build-gop-legacy-display-27.py",
   "build-tb710fu-a750.py",
   "build-tb710fu-power.py",
   "build-tb710fu-adsp.py",
@@ -75,7 +75,7 @@ BUILDID_STRING = "tb710fu-ipados27-research"
 [payload]
 volume = "TB710FUESP"
 size_mib = 86
-root_policies = "{tree}/build/tb710fu-source-storage/root-policies.bin"
+root_policies = "{tree}/build/sheng-source-storage/root-policies.bin"
 loader = "firmware"
 title = "Boot"
 skip_setup_tool = "scripts/seed-data-skip-setup.py"
