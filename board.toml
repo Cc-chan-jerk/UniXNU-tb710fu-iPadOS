@@ -29,7 +29,6 @@ archives = [
   "component:AppleKeyStoreState",
   "build-tb710fu-cdc-log.py",
   "build-tb710fu-ipados-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
-  "build-fileset-release-reference.py --tree . --lto",
 ]
 config_fragments = ["arch:configs/common.config", "os:configs/ipados.config"]
 patch_series = [
