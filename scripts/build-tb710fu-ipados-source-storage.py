@@ -8,9 +8,12 @@ other device-owned sources. This wrapper binds --tree to the resolved tree and
 remaining arguments unchanged. It also links the device package as tree/kits/sheng
 and links the framework's VerifiedRoot and VirtioMmioBlock interface directories
 into the resolved tree, because the following display and source-storage recipes
-read those paths. It does not replace any assertion, policy check, or source file.
+read those paths. It also stages Apple's public IOGraphicsTypes.h into the generated
+IOKit include tree, because IOHIDTypes.h includes it. It does not replace any
+assertion, policy check, or source file.
 """
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -41,6 +44,12 @@ def main() -> None:
             continue
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.symlink_to(source, target_is_directory=True)
+    graphics_source = device / "scripts/headers/IOKit/graphics/IOGraphicsTypes.h"
+    if not graphics_source.is_file():
+        raise SystemExit(f"Apple public header missing: {graphics_source}")
+    graphics_include = tree / "build/sheng-source-drivers/headers/include/IOKit/graphics"
+    graphics_include.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(graphics_source, graphics_include / graphics_source.name)
     command = [sys.executable, str(recipe), "--tree", str(tree), "--device", str(device), *sys.argv[1:]]
     raise SystemExit(subprocess.run(command, check=False).returncode)
 
