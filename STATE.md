@@ -1098,6 +1098,30 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 16:00 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 段布局已修，等待 macOS fileset reference
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：修复 Native __DATA overlaps a retained segment，把 strict prelink 推到只剩 fileset-reference 缺口。
+实际命令：
+  量化 native __DATA 与 retained kext 重叠：native 结束 0xfffffe000ba2c000，首个 retained 从 0xfffffe000ba1c000 开始，重叠 0x10000。
+  将 drivers/ShengUfs/RootTransportLayout.h 的 kDataMax 从 131072 降到 65536，gScratch 同步减 64 KiB。
+  重跑 unixnu kernel；段布局通过，prelink 只剩 1 个 AppleFSCompression missing site。
+  准备 scripts/build-tb710fu-macos-prelink.sh 与 reports/2026-12-03-macOS构建请求.md。
+实际输出/文件行号：
+  RootTransportLayout.h:kDataMax = 65536；native __DATA 落回 +0x1e8000 以内。
+  prelink 错误变为：missing com.apple.AppleFSCompression.AppleFSCompressionTypeZlib original 0xfffffe0007f06ef0, 1 sites (allowed 0)。
+  Linux build-fileset-release-reference.py 在 SETUP/config 失败：sw_vers 缺失、flex exec 失败、yylex 未定义；无法生成 mach.release.bcm2837.unstripped.noctf。
+成功/失败计数与停点：
+  段布局 1/1 通过；strict prelink 0/1（1 个 fileset-reference missing site）。
+  阶段仍 G0/G2 PENDING；未 payload、未最终镜像、未用户态。
+新增或修改的文件路径：
+  drivers/ShengUfs/RootTransportLayout.h、scripts/build-tb710fu-macos-prelink.sh、reports/2026-12-03-macOS构建请求.md、reports/2026-12-03-G2H链接停点.md、STATE.md。
+下一门禁：
+  在 macOS/GitHub macOS runner 上生成 fileset reference 并跑 strict prelink；验收条件见 reports/2026-12-03-macOS构建请求.md。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
