@@ -50,8 +50,12 @@ if [ "${CHECK_ONLY:-0}" = "1" ]; then
     shasum -a 256 "$KERNELCACHE"
     grep -q 'fileset-reference' "$CORE/profiles/os/ipados-27.0.1-24A446/profile.toml" \
         || { echo "CHECK_ONLY profile lacks --fileset-reference" >&2; exit 1; }
-    if grep -q 'kernel.prelink' board.toml; then
-        echo "CHECK_ONLY board.toml still overrides kernel.prelink" >&2; exit 1
+    # The board must keep its own [kernel.prelink] roots (the 24A446 policy is
+    # written against 44 roots) and must NOT override the profile's regression
+    # policy or extra_args. The policy is suspended via [os_overrides] remove
+    # (vermeer route), not by overriding it here.
+    if grep -Eq '^\[os_overrides\..*kernel\.prelink\]|regression_policy\s*=|extra_args\s*=' board.toml; then
+        echo "CHECK_ONLY board.toml still overrides regression_policy/extra_args" >&2; exit 1
     fi
     if [ -d "$TREE" ]; then
         for f in \

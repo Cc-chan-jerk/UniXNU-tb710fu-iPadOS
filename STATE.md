@@ -1166,6 +1166,31 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 23:10 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H strict prelink 停点已定位并挂起 policy
+预检输出摘要（贴完整命令与结果）：
+  本轮预检于改动前运行，PASS（34 项）；完整输出见本文件上一段预检记录。
+本轮目标：准确确定 strict prelink 的 `original 0xfffffe000ad94128` 符号并按官方路线处理。
+实际命令：
+  grep -n 'ad94128' artifacts/2026-12-03-kernel-native/kernel.map.json → 空（map 无此地址）
+  grep -rn 'ad94128' ../UniXNU/docs/ → vermeer-qusno1 文档 389 行给出确定性解释
+  python3 读 kernel.failed.json stubbed 表 → 同一地址在 5 个 kext（M2Scaler/apfs/IOAVFamily/IOHDCPFamily/sandbox）出现
+  读 profile.toml:34 regression_policy、:41 extra_args、profiles.py:60-66 remove 语义、kernel.py:338-386 spec/prelink/policy
+  写 work-inspect/merge_sim.py 模拟真实链路（arch→soc→os→device + os_overrides remove）
+实际输出/文件行号：
+  board.toml:49-98 顶层 [kernel.prelink]（44 roots）；改动后在末尾追加 [os_overrides."ipados-27.0.1-24A446"] remove=["kernel.prelink.regression_policy"]（vermeer 挂起路线）。
+  scripts/build-tb710fu-macos-prelink.sh:53-55 CHECK_ONLY 误伤 grep 'kernel.prelink' → 改为只拦 override regression_policy/extra_args，放行顶层 44 roots 段。
+  合并模拟：roots=44、regression_policy=None（挂起生效）、extra_args 保留（含 --allow-missing，官方 bring-up 策略）；kernel.py:386 将跳过 policy 检查。
+成功/失败计数与停点：
+  符号确定 1/1（官方 vermeer 文档 389 行：0xad94128 是 native 内核空间 legacy-display 绑定缺失侧，非需新实现符号）；挂起改动 2/2；本地验证 5/5（tomllib 解析、合并模拟、bash -n、CRLF=0、CHECK_ONLY grep 放行）。
+  停点：strict prelink 需在 macOS 重跑确认（policy 挂起后应产出 kernel.macho）；尚未触发任何 GitHub macOS 运行（workflow 保持 disabled_manually）；G0 设备侧仍 PENDING。
+新增或修改的文件路径：
+  board.toml（[os_overrides] 挂起段）、scripts/build-tb710fu-macos-prelink.sh（CHECK_ONLY grep 修正）、00-iPadOS27移植方案-v2.md（G2 门槛表述）、reports/2026-12-03-0xad94128符号确定与vermeer挂起路线.md、STATE.md。
+下一门禁：
+  重算 docs/CONTRACT-SHA256SUMS 与 docs/CONTRACT-CORE-SHA256SUMS，重跑预检；用户明确授权后触发一次 macOS 完整构建（CHECK_ONLY 先行，enable+dispatch 原子，workflow disabled_manually 且无活动任务）。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：

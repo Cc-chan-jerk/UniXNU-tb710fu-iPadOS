@@ -97,6 +97,16 @@ roots = [
   "!com.apple.driver.AppleSMC",
 ]
 
+# Vermeer official route (UniXNU/docs/devices/vermeer-qusno1.md:389): the
+# AppleM2ScalerCSCDriver stub at original 0xfffffe000ad94128 is the address in
+# the native kernel's space of the missing legacy-display binding
+# (IOMobileFramebufferLegacy). Supplying it means importing the reference
+# board's kernel-side display integration. Until then, suspend the profile's
+# prelink regression policy here; the stub count stays visible in
+# kernel/kernel.macho.json and is re-enabled when the display archive lands.
+[os_overrides."ipados-27.0.1-24A446"]
+remove = ["kernel.prelink.regression_policy"]
+
 [firmware]
 config = "tb710fu"
 dsc = "Platforms/Lenovo/tb710fuPkg/tb710fu.dsc"

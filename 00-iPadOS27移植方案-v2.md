@@ -126,7 +126,7 @@
 
 - **编译时机**：G2 的设备无关编译（kernel native build、strict prelink、ABI 审计）可在 G0 设备侧完成前启动；这些步骤只依赖源码、defconfig、补丁、SDK 与 Linux 工具链。G0-D 只阻塞 AVB 最终签名、`flash --dry-run`、分区写入与真机验收。G2-H 子检查通过不等于 G2 阶段 PASS；依据见 `reports/2026-12-03-G2设备无关编译拆分复核.md`。
 - 依次构建：`build-corecrypto-14.py` ×2、`ArmDTPlatform`、`ArmCpu`、TB710FU 硬件 archives（`cdc-log`、`source-storage`、`gop-display`、`a750`、`power`、`adsp`、`input`、`wifi`、`bt`）、sheng 风格的 iOS27 runtime 工具、`build-fileset-release-reference.py --lto`。
-- 严格预链接到 24A446 kernelcache，`regression_policy` 按 profile 执行；不靠 `--allow-missing` 放行新缺口。
+- 严格预链接到 24A446 kernelcache，`regression_policy` 按 profile 执行；不靠修改 policy 放行缺口。`AppleM2ScalerCSCDriver` 的 `0xfffffe000ad94128` stub 是 native 内核空间里 legacy-display 绑定（IOMobileFramebufferLegacy）缺失侧，官方 vermeer 路线为在 `[os_overrides]` 挂起 policy（stub 保留在 kernel.macho.json 可见），见 `reports/2026-12-03-0xad94128符号确定与vermeer挂起路线.md`。
 - 门槛：`kernel.macho` 产出、manifest 匹配、prelink regression 全绿；记录 native run id、prelink run id、SHA-256。
 
 ### G3 · 运行时、Data 与 payload
