@@ -109,6 +109,31 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 09:58 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 静态骨架进行中
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（31 项）。
+本轮目标：按用户“继续推进”要求，在不越过 G0-D 的前提下准备 G1 静态骨架。
+实际命令：
+  git checkout -b g1-skeleton
+  python 复制 UniXNU-sheng 工作树（排除 .git/reports/AGENTS.md，保留契约文件）
+  python 复制 sheng reports 到 docs/upstream-reports/
+  git commit -m "g1: import sheng baseline tree for TB710FU iPadOS static skeleton"（edd973c）
+  git commit -m "g1: add tb710fu ipados27 defconfig skeleton"（49d3efd）
+实际输出/文件行号：
+  当前分支 g1-skeleton；580 个 sheng 文件导入；37 份 sheng 报告归档到 docs/upstream-reports/。
+  新增 configs/tb710fu_ipados27_defconfig：TB710FU archives，排除 macos27-services；Data UUID 为占位，G3 前禁止生成 data.dbr。
+  board.toml 仍是 sheng 基线（name/soc/userdata/kernel 未改），G1 未 PASS。
+成功/失败计数与停点：
+  G1 静态导入完成；board.toml、patch series、DTS、firmware overlay 尚未替换为 TB710FU。
+  设备侧停点不变：无 adb/fastboot/串口/Qualcomm USB；PAC、check、backup、GPT 未执行。
+新增或修改的文件路径：
+  g1-skeleton 分支：580 个 sheng 基线文件、docs/upstream-reports/37 份报告、configs/tb710fu_ipados27_defconfig。
+下一门禁：
+  G0-D 连接真机完成 PAC/备份/GPT；随后继续 G1：替换 board.toml 的 board/userdata/kernel/firmware/payload/ADT，建立 TB710FU patch series 与 DTS。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
