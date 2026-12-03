@@ -502,6 +502,34 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 12:15 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 内核编译进行中
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）。
+本轮目标：解除编译输入缺失并实际推进 G2-H kernel build。
+实际命令：
+  sudo scripts/linux/setup-toolchain.py --package-manager none -j 8 /opt/unixnu-linux → RC=0，toolchain ready。
+  unixnu kernel（Linux 工具链）首次 → RC=1，UFS 补丁被误加入 XNU patch_order；board.toml 移除 device:patches/tb710fu/ufs/series，patch_order 95→87，package.sh --check RC=0。
+  unixnu kernel 二次 → 超时 280s，已通过全部补丁并进入 prepare-xnu-source。
+  unixnu kernel 三段续跑 → bootstrap pass 生成 compile records/headers；首轮链接因缺少 archive 符号失败属设计内，随后 archive 01 开始。
+  下一段 → RC=1，ArmDTPlatform 报 overriding '-mios-version-min=27.0' with '--target=arm64e-apple-ios17.0.0'。
+  写 scripts/g2h-clang-wrapper.py 并安装到 /opt/unixnu-linux/llvm/bin/clang-24（真实二进制改名 clang-24.real），统一 target=arm64e-apple-ios27.0。
+  unixnu kernel 最新一轮 → archive 01-08 全部通过，停在 archive-09-build-tb710fu-source-storage-archive.py：Framework revision differs from the device source lock。
+实际输出/文件行号：
+  reports/2026-12-03-G2H编译进展与framework锁冲突.md 记录完整链路与失败原文。
+  scripts/build-tb710fu-source-storage-archive.py:111-113 检查 upstream.lock.json 的 unixnu.commit。
+  upstream.lock.json 锁 UniXNU@0c1bac3d...；当前框架 HEAD=137740473de6ce9026484f69eb3c5d1703cf77ee；git cat-file -t 0c1bac3d...=commit。
+成功/失败计数与停点：
+  工具链 1/1、IPSW 组件 1/1、patch_order 修正 1/1、iOS27 clang target 修正 1/1、bootstrap records/headers 1/1、archive 01-08 8/8 通过。
+  当前停点：archive 09 框架版本锁冲突；未产出 kernel.macho，未完成 strict prelink，未标 G2 PASS。
+新增或修改的文件路径：
+  board.toml、scripts/g2h-clang-wrapper.py、reports/2026-12-03-G2H编译进展与framework锁冲突.md、STATE.md。
+  /opt/unixnu-linux/llvm/bin/clang-24 与 clang-24.real 为构建机工具链改动；.local/g2h/toolchain 为本地包装器前缀。
+下一门禁：
+  按 reports/2026-12-03-G2H编译进展与framework锁冲突.md 先核对 upstream.lock.json 所有消费字段，再选“旧框架独立检出”或“重锁本目标”；完成后重跑同一 kernel 命令直到 archive 全通过，再进入 strict prelink。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
