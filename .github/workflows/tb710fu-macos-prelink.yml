@@ -49,9 +49,11 @@ jobs:
 
       - name: Install macOS host tools
         run: |
-          brew install flex bison m4
+          brew install flex bison m4 llvm
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
+          llvm-objcopy --version | head -1
 
       - name: Fetch private kernelcache
         run: |
