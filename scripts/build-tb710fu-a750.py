@@ -308,6 +308,12 @@ def main() -> None:
         adreno / 'NativeAdrenoTimer.cpp',
         pkg / 'Tb710fuA750Driver.cpp',
     ]
+    # Candidate-only switch: NativeAdrenoPublish.cpp is the macOS Metal
+    # publication object. It stays in the source list by default; setting
+    # TB710FU_A750_PUBLISH=0 removes it for a first iPadOS kernel link while the
+    # Metal publication ABI is ported separately.
+    if os.environ.get('TB710FU_A750_PUBLISH', '1') == '0':
+        cpp_sources.remove(adreno / 'NativeAdrenoPublish.cpp')
 
     includes = [
         pkg, smmu, fw_kit, pm4, adreno, out,
