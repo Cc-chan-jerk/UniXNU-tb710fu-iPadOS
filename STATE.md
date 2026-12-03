@@ -264,6 +264,62 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 10:55 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 静态工作继续
+预检输出摘要（贴完整命令与结果）：
+  命令：python3 scripts/verify-doc-contract.py
+  TB710FU iPadOS 27 执行契约预检
+    OK  核心哈希一致：AGENTS.md
+    OK  核心哈希一致：docs/EXECUTION_CONTRACT.md
+    OK  核心哈希一致：scripts/verify-doc-contract.py
+    OK  核心哈希一致：scripts/tb.sh
+    OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+    OK  核心哈希一致：.gitattributes
+    OK  哈希一致：00-iPadOS27移植方案-v2.md
+    OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
+    OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
+    OK  当前阶段：G0
+    OK  红线存在：真机 8 GB RAM + 128 GB UFS
+    OK  红线存在：TB_WORK 产物落点
+    OK  红线存在：82944 maxvnodes
+    OK  红线存在：vendor_boot 96 MiB
+    OK  红线存在：写盘 dry-run
+    OK  红线存在：唯一数据分区红线
+    OK  红线存在：300 秒命令上限
+    OK  红线存在：grep -c 精确核对
+    OK  红线存在：上下文压缩后重跑
+    OK  红线存在：遇难题不跳过或删除
+    OK  方案正文含：8 GB RAM + 128 GB UFS
+    OK  方案正文含：ipados-27.0.1-24A446
+    OK  方案正文含：固定起点 5,105,064
+    OK  方案正文含：保守窗口
+    OK  最新复核报告含 P0-3 与 TB_WORK 结论
+    OK  TB_WORK 包装器存在并设置工作目录
+    OK  参考仓库干净：UniXNU
+    OK  参考仓库干净：UniXNU-sheng
+    OK  参考仓库干净：UniXNU-tb710fu
+    OK  参考仓库干净：UniXNU-zorn
+    OK  参考仓库干净：tb710fu-hyperos
+    OK  参考仓库干净：tb710fu-macos
+  结果：PASS（32 项）。允许在当前阶段 G0 内工作。
+  exit=0
+本轮目标：继续运行剩余 TB710FU host-only 检查脚本。
+实际命令：
+  SSH 连接 192.168.5.198（paramiko，timeout=25，banner_timeout=30）两次。
+  ping -n 2 192.168.5.198。
+实际输出/文件行号：
+  SSH 第一次：socket.timeout；第二次：WinError 10060 连接超时。
+  ping：来自 192.168.5.101 的“无法访问目标主机”，2 发 2 收均为不可达。
+成功/失败计数与停点：
+  0/2 SSH 连接成功；0 个剩余主机检查被执行。停点为构建机网络不可达，不是脚本失败。
+  未改用户源码、未启动 G2、未把 G1 标 PASS。
+新增或修改的文件路径：
+  无构建产物改动；STATE.md 记录本轮停点。
+下一门禁：
+  构建机恢复网络后继续运行 audit-tb710fu-storage-abi.py、check-gop-display-abi.py、check-tb710fu-audio-host.py、check-tb710fu-wcn-pmu.py、check-tb710fu-wcn-rails.py、check_usb_cdc_* 等 host-only 脚本；结果先写入 STATE.md，再判断是否进入 G2。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
