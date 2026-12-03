@@ -50,9 +50,17 @@ def prepare_hiddriverkit(include, out):
     for path in sorted((source / 'IOHIDFamily').glob('*.h')):
         shutil.copyfile(path, destination / path.name)
     sdk = Path(subprocess.check_output(['xcrun', '--sdk', 'driverkit', '--show-sdk-path'], text=True).strip())
-    kernel_headers = sdk / 'System/Library/Frameworks/Kernel.framework/Versions/A/Headers'
-    if not kernel_headers.is_dir():
-        raise SystemExit(f'Kernel SDK headers missing: {kernel_headers}')
+    # Xcode's DriverKit SDK puts Kernel.framework under System/DriverKit/...;
+    # the Linux fakeroot copy used by the older build keeps it directly under
+    # System/Library/Frameworks. Accept both layouts.
+    candidates = [
+        sdk / 'System/DriverKit/System/Library/Frameworks/Kernel.framework/Versions/A/Headers',
+        sdk / 'System/Library/Frameworks/Kernel.framework/Versions/A/Headers',
+        sdk / 'System/Library/Frameworks/Kernel.framework/Headers',
+    ]
+    kernel_headers = next((path for path in candidates if path.is_dir()), None)
+    if kernel_headers is None:
+        raise SystemExit('Kernel SDK headers missing; checked: ' + ', '.join(map(str, candidates)))
     generated = out / 'hid-driverkit-generated'
     generated.mkdir(parents=True, exist_ok=True)
     records = {}
