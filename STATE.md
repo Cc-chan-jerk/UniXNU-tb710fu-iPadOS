@@ -409,6 +409,32 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 11:35 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 最后 Node 停点消除
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（32 项）。
+本轮目标：在不安装系统包的前提下为 check_live_log_protocol.py 提供真实 Node 运行时。
+实际命令：
+  apt-get download nodejs libnode109 → RC=0（12.0 MiB）。
+  dpkg-deb 解包到 .local/early-fault-qr/node-apt，LD_LIBRARY_PATH 指向本地 libnode。
+  node --version → v18.19.1；协议检查因缺 /usr/share/nodejs/cjs-module-lexer/lexer.js 而 SIGABRT，未伪装通过。
+  curl -fsSL --retry 10 --retry-all-errors --retry-delay 2 -C - node-v20.18.0-linux-x64.tar.xz → RC=0，25,738,964 B。
+  tar 解包到 .local/early-fault-qr/node-portable；node --version → v20.18.0。
+  python3 scripts/check_live_log_protocol.py --node .local/early-fault-qr/node-portable/bin/node --receiver .local/early-fault-qr/receiver/web-transfer-protocol.mjs --output-dir /tmp/protocol-final4。
+实际输出/文件行号：
+  RC=0；Live sender/capture PASS；pinned OneSend receiver 的 exact frame、CRC、乱序/重复/迟到/损坏帧、会话重置边界均 PASS。
+  limits 字段明确：camera acquisition、kernel scheduling、real ramoops bytes 仍是 hardware gates。
+成功/失败计数与停点：
+  Node 运行时 1/1 解决；live log 协议检查 1/1 PASS。
+  仍保留的门禁：G0-D 真机检查、G2 内核产物、GOP 生成器上游锚点漂移、memory-map 捕获输入、wcn-rails ADT 输入、addon-host 路径缺口。
+  G0/G1 仍 PENDING，G2 继续 blocked。
+新增或修改的文件路径：
+  .local/early-fault-qr/node-apt/**、.local/early-fault-qr/node-portable/**、.local/early-fault-qr/receiver/**（均 gitignored）；STATE.md。
+下一门禁：
+  真机接入后完成 G0-D；G2 产物到位后补 storage ABI；上游锚点与设备捕获输入按取证顺序处理。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
