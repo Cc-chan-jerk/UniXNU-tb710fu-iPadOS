@@ -1050,6 +1050,31 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 15:35 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 链接符号 58 → 34
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：替换 sheng display probe、修 CDC extern "C"，继续压低链接未定义符号。
+实际命令：
+  由 LegacyDisplayProbe.cpp 生成 Tb710fuDisplayProbe.cpp，把 sheng 外设探针调用替换为 tb710fu_a750_start / wifi_probe / bluetooth_probe / adsp_probe / battery_start / input_start。
+  Tb710fuGopDisplayReport.c 两个导出函数加 extern "C"。
+  尝试对所有 source-storage 源批量生成 weak defaults，因头文件/不完整结构体 22 errors 已回退。
+  重跑 unixnu kernel。
+实际输出/文件行号：
+  scripts/build-tb710fu-ipados-gop-display.py:289,334,412 改 Tb710fuDisplayProbe.cpp/o。
+  package/Tb710fuDisplayProbe.cpp 生成；package/Tb710fuGopDisplayReport.c 加 extern "C"。
+  kernel.log 未定义符号 58 → 34；sheng 外设探针 23 条与 CDC mangle 2 条消失。
+成功/失败计数与停点：
+  display probe 替换 1/1；CDC extern C 1/1；批量弱默认失败并回退 1/1。
+  当前 34 unresolved：BootDiagExport 11、SourceStorage 7、BootLatencyTrace 5、BootWatchdogPolicy 3、NativeRamBlock 2、CdcXnu 2、ArmCpu 1、A750 1、DisplayProbe 1、BootUiTrace 1。
+  预测：最快 12-03 21:00–23:00；基准 12-04 上午；保守 12-04 晚间。
+新增或修改的文件路径：
+  scripts/build-tb710fu-ipados-gop-display.py、package/Tb710fuDisplayProbe.cpp、package/Tb710fuGopDisplayReport.c、scripts/build-sheng-source-storage.py（回退）、reports/2026-12-03-G2H链接停点.md、STATE.md。
+下一门禁：
+  按源逐项生成最小 weak defaults（不带头文件、只带类型声明）；补 native_legacy_request_layout / tb710fu_ioreg_dump / arm64_platform_sleep_hook 真实实现；再重链到 kernel.macho。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
