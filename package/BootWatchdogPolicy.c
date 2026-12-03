@@ -1,194 +1,489 @@
 // SPDX-License-Identifier: MIT
-// Explicit temporary bring-up policy for an unavailable watchdog backend.
-// Runs after writable scratch Data mounts, before the unchanged launchd exec.
+// Adapted from UniXNU/UniXNU-sheng@1108068537d5396edb2c63b2f8c6f5b97b0a4bbc,
+// package/BootWatchdogPolicy.c. Runs after writable Data + firmlinks mount,
+// before /sbin/launchd exec, to write disabled.plist when disable-watchdogd=1.
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/proc.h>
 #include <sys/sysproto.h>
 #include <sys/fcntl.h>
 #include <sys/stat.h>
+#include <sys/vnode.h>
+#include <sys/vnode_if.h>
+#include <sys/uio.h>
+#include <sys/dirent.h>
 #include <pexpert/pexpert.h>
 
-extern void boot_log_startup_result(const char *, int) __attribute__((weak_import));
-static int policy_step(const char *stage, int result) {
- if (&boot_log_startup_result) boot_log_startup_result(stage, result);
- return result;
-}
-#define POLICY_CALL(stage, expression) (policy_step(stage " enter", 0), policy_step(stage " returned", (expression)))
+/* vnode_if.h keeps this behind XNU_KERNEL_PRIVATE, which MakeInc.def defines
+ * for the kernel build. A second identical prototype costs nothing and keeps
+ * this file compiling if the record ever drops the define. */
+extern errno_t VNOP_READDIR(vnode_t, struct uio *, int, int *, int *,
+                            vfs_context_t);
 
 static const char policy_head[] =
- "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
- "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
- "<plist version=\"1.0\"><dict>";
-static const char policy_watchdogd[]="<key>com.apple.watchdogd</key><true/>";
-// Bring-up isolation: hardware stacks show identityservicesd, contextstored and locationd in a
-// cycle of synchronous XPC waits. A disabled job makes its Mach service lookups fail instead of hang.
-// disable-jobs=<label>[,<label>...] (restricted label characters, bounded length).
-static const char policy_tail[]="</dict></plist>\n";
-// lite=1: jobs that only reach for the network, iCloud or the photo library and have nothing to do on this tablet (no radios, no accounts),
-// all of which start at the first boot of a fresh Data and compete with SpringBoard for the CPU and for memory. The first three are the
-// cycle of synchronous XPC waits the isolation work found. Labels are the ones in the target's own LaunchDaemons.
-static const char lite_jobs[]=
- "com.apple.identityservicesd,com.apple.locationd,com.apple.CommCenter,"
- "com.apple.photoanalysisd,com.apple.mediaanalysisd,com.apple.mediastream.mstreamd,com.apple.icloud.searchpartyd,"
- "com.apple.findmy.findmybeaconingd,com.apple.familycircled,com.apple.financed,com.apple.softwareupdateservicesd,"
- "com.apple.ndoagent,com.apple.biomesyncd,com.apple.email.maild,com.apple.amsengagementd,com.apple.adid,com.apple.eyereliefd,"
- // Crash or respawn loops seen on hardware (int-176): fairplayd.A2 is KeepAlive and exits at once (22 launches in 6 minutes), passd crashes,
- // obliteration is a data-wipe daemon with nothing to do here. iconservicesagent also dies in CI::GLContext::init, but disabling it leaves
- // the icons missing (seen on hardware), so the usual lite policy keeps it enabled. coreduetd keeps one thread above 50 % of a core for the whole boot
- // (the kernel's "burning CPU" report in i480 to i556), holding a big core and the P domain at its top clock.
- "com.apple.fairplayd.A2,com.apple.passd,com.apple.mobile.obliteration,com.apple.coreduetd,"
- // Advice and statistics services with nothing to advise on here (untagged-3f2bd680: PerfPowerServices alone held 1.8 of 7 CPUs while it
- // wrote its power database, BackgroundShortcutRunner 0.3 to 0.5 all boot, duetexpertd 0.17 in Safari). Temporarily disabled to measure.
- "com.apple.PerfPowerServices,com.apple.PerfPowerServicesExtended,com.apple.perfpowermetricd,com.apple.siriinferenced,"
- "com.apple.siriknowledged,com.apple.siriactionsd,com.apple.duetexpertd,com.apple.modelcatalogd";
-// The board's always-on switches (pexpert/gen/bootargs.c reads them after the command line, which wins), so the boot loader's line,
-// at most 1000 bytes, carries only what changes between images: the staged system apps' view over /Applications (their icons), the
-// data-protection class kept on the unencrypted Data volume (PosterBoard's wallpaper store), and the camera daemon off (no camera:
-// it held a GPU client and wrote denied trace files every 5 s).
-// The scheduler hygiene checks of a development kernel are off, as a shipping (release) kernel has none. Their default mode (2)
-// panics: an interrupts-off window of 786 us in a work queue thread's priority change panicked the board (untagged-203fd45bf).
-// Mode 1 (trace) reports only to kdebug and DTrace, which nothing on this board records, and keeps the whole measurement: every outermost
-// preemption disable masks interrupts and takes a three-frame backtrace and a timestamp, every matching enable another timestamp
-// (osfmk/arm/preemption_disable.c). The interrupt check of xnu-12377 takes a timestamp at every interrupt mask and unmask in any
-// mode, as long as its static key is on (osfmk/arm/machine_routines_common.c; xnu-10063 takes it only while a mode is on). So both
-// modes are 0 and validation_disables turns the two static keys off (0x10000 preemption, 0x40 interrupts; this takes a kernel whose
-// static keys read the built-in arguments, otherwise only the modes apply). Its bit 0x1000 stops the development kernel from
-// zero-filling every other page a process releases with madvise (madvise_free_debug_sometimes, osfmk/vm/vm_object.c), which a
-// release kernel never does. The checks that find kernel defects (assertions 0x800, mapping list 0x4, process reference tracking
-// 0x20000) stay on.
-// The command line wins: validation_disables=0 sched_preemption_disable_debug_mode=1 interrupt-masked-debug-mode=1 traces again.
-// macOS 27.3 also takes here the switches only its kernel reads, which do not fit the command line any more: userspace reads the
-// scaled timebase itself, signatures are authenticated per block at first use, the cover touchpad takes a lone contact, the
-// scheduler's two-cluster matrix, the boot payload's memory returned, the thermal probe (sampled every 100 ms) and the level macOS
-// reads from it, the board clock, and AppleCredentialManager's software dispatcher (acm_fastsim=1, no SEP hardware). The Metal plugin reads its own switches from kern.bootargs, so they stay on the command line.
-// gpu-owned-coherent=1 maps the GPU's own buffers on the IO-coherent path once the boot's coherence proof passes (GpuPowerProbe.cpp),
-// and only then does the kernel report NativeAdrenoParamsOwnedCoherent. Turnip offers its cached coherent memory type on that flag
-// alone, and the metal2vulkan runtime refuses a device without a HOST_VISIBLE, HOST_COHERENT and HOST_CACHED type: without the switch
-// the plugin has no device and WindowServer aborts after waiting 30 s for one. gpu-owned-coherent=0 turns it off.
-// vmm-hide names the processes that read kern.hv_vmm_present as 0 (UniXNU's macos-vmm-present-proc-filter patch; AMFI and every
-// other reader still see /defaults/vmm-present): the Apple ID daemons adid, fairplayd, fairplaydeviceidentityd and akd then take the
-// FairPlayIOKit and Anisette paths of a physical Mac. A kernel without the patch ignores it.
-char PE_builtin_boot_args[]="owner-staged-apps=1 owner-dataprotect=1 uefi-watchdog=1 disable-jobs=com.apple.cameracaptured sched_preemption_disable_debug_mode=0 interrupt-masked-debug-mode=0 validation_disables=0x11040"
-#if XNU_TARGET_OS_OSX
-    " timebase-user=1 cs-lazy=1 keyboard-lone=1 armcpu-edge=1 boot-payload-release=1 thermal=1 thermal-ms=100 thermal-level=1 board-clock=7 gpu-pool=0 acm_fastsim=1"
-    " vmm-hide=adid,fairplayd,fairplaydeviceidentityd,akd"
-    " gpu-owned-coherent=1 gpu-bundle-system=1 disable-watchdogd=1 offline-legacy-cpu-present=1"
-#endif
-    ;
-static char policy[2048],jobs[200],enable_jobs[200];
-volatile int sheng_watchdog_policy_status=-1;
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+    "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
+    "<plist version=\"1.0\"><dict>";
+static const char policy_watchdogd[] = "<key>com.apple.watchdogd</key><true/>";
+static const char policy_tail[] = "</dict></plist>\n";
 
-// setup=1 or data-reset=2 (the install entry's "show Hello" choice): remove Setup's completion flags once, so this boot shows the Hello page.
-// iPadOS writes them again when Setup finishes, so later boots do not show it. Absent files are fine.
-static int sheng_boot_setup_reset(proc_t p,uint64_t scratch) {
- static const char *const files[]={
-  "/private/var/mobile/Library/Preferences/com.apple.purplebuddy.plist",
-  "/private/var/mobile/Library/Preferences/com.apple.purplebuddy.notbackedup.plist"};
- for(unsigned i=0;i<sizeof(files)/sizeof(files[0]);++i) {
-  int32_t result=0;
-  int error=copyout(files[i],scratch,strlen(files[i])+1);
-  if(error)return error;
-  struct unlink_args rm={.path=scratch};
-  error=unlink(p,&rm,&result);
-  if(error && error!=ENOENT)return error;
- }
- return 0;
+volatile int tb710fu_watchdog_policy_status = -1;
+
+static int
+append_job(char *policy, size_t cap, const char **cursor)
+{
+    const char *p = *cursor;
+    while (*p == ',') {
+        ++p;
+    }
+    if (!*p) {
+        *cursor = p;
+        return 0;
+    }
+    const char *start = p;
+    while (*p && *p != ',') {
+        char ch = *p;
+        if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+              (ch >= '0' && ch <= '9') || ch == '.' || ch == '-' || ch == '_')) {
+            return EINVAL;
+        }
+        ++p;
+    }
+    size_t len = (size_t)(p - start);
+    if (!len || len > 120) {
+        return EINVAL;
+    }
+    char label[128];
+    memcpy(label, start, len);
+    label[len] = '\0';
+    if (strlcat(policy, "<key>", cap) >= cap ||
+        strlcat(policy, label, cap) >= cap ||
+        strlcat(policy, "</key><true/>", cap) >= cap) {
+        return ENAMETOOLONG;
+    }
+    *cursor = p;
+    return 0;
 }
 
-// Append one label with its launchd disabled state and advance past the comma.
-static int append_job_state(const char **cursor,int disabled) {
- const char *c=*cursor,*e=c;while(*e && *e!=',')++e;
- if(e>c) {
-  if(strlcat(policy,"<key>",sizeof(policy))>=sizeof(policy))return EINVAL;
-  size_t at=strlen(policy);if(at+(size_t)(e-c)+1>=sizeof(policy))return EINVAL;
-  memcpy(policy+at,c,(size_t)(e-c));policy[at+(size_t)(e-c)]=0;
-  if(strlcat(policy,disabled?"</key><true/>":"</key><false/>",sizeof(policy))>=sizeof(policy))return EINVAL;
- }
- *cursor=*e?e+1:e;return 0;
+static void
+probe_path(proc_t p, user_addr_t scratch, const char *path)
+{
+    int32_t result = 0;
+    if (copyout(path, scratch, strlen(path) + 1) != 0) {
+        return;
+    }
+    struct open_args op = { .path = scratch, .flags = O_RDONLY, .mode = 0 };
+    int err = open(p, &op, &result);
+    if (err == 0 && result >= 0) {
+        struct close_args cl = { .fd = result };
+        (void)sys_close(p, &cl, &result);
+    }
+    printf("TB710FU boot-policy: open %s -> %d\n", path, err);
 }
 
-static int append_job(const char **cursor) {return append_job_state(cursor,1);}
+int
+native_boot_watchdog_policy_apply(proc_t p, user_addr_t scratch)
+{
+    unsigned enabled = 0;
+    char jobs[256] = { 0 };
+    PE_parse_boot_argn("disable-watchdogd", &enabled, sizeof(enabled));
+    PE_parse_boot_arg_str("disable-jobs", jobs, sizeof(jobs));
 
-int sheng_boot_watchdog_policy(void *process, uint64_t scratch) {
- proc_t p=process;
- int enabled=0,error=0,fd=-1;int32_t result=0;
- PE_parse_boot_argn("disable-watchdogd",&enabled,sizeof(enabled));
- if(!PE_parse_boot_argn("disable-jobs",jobs,sizeof(jobs)))jobs[0]=0;jobs[sizeof(jobs)-1]=0;
- if(!PE_parse_boot_argn("enable-jobs",enable_jobs,sizeof(enable_jobs)))enable_jobs[0]=0;enable_jobs[sizeof(enable_jobs)-1]=0;
- int lite=0;PE_parse_boot_argn("lite",&lite,sizeof(lite));if(lite!=1 && lite!=2)lite=0;
- if(enabled!=1)enabled=0;
- for(const char *c=enable_jobs;*c;++c)if(!((*c>='a'&&*c<='z')||(*c>='A'&&*c<='Z')||(*c>='0'&&*c<='9')||*c=='.'||*c=='-'||*c==','))return EINVAL;
- for(const char *c=jobs;*c;++c)if(!((*c>='a'&&*c<='z')||(*c>='A'&&*c<='Z')||(*c>='0'&&*c<='9')||*c=='.'||*c=='-'||*c==','))return EINVAL;
- int setup=0,reset=0;
- PE_parse_boot_argn("setup",&setup,sizeof(setup));
- PE_parse_boot_argn("data-reset",&reset,sizeof(reset));   // 2 = erase Data and show the Hello page; 1 = erase Data, Setup stays skipped
- if(reset==2)setup=1;
- if(setup==1 && (error=sheng_boot_setup_reset(p,scratch))) {
-  sheng_watchdog_policy_status=error;
-  printf("sheng setup flags reset failed: %d\n",error);
-  return error;
- }
- if(setup==1)printf("sheng setup flags reset: Hello page on this boot\n");
- if(!enabled && !jobs[0] && !enable_jobs[0] && !lite)return 0;
- policy[0]=0;strlcat(policy,policy_head,sizeof(policy));
- if(enabled)strlcat(policy,policy_watchdogd,sizeof(policy));
- if(lite)for(const char *c=lite_jobs;*c;) {if((error=append_job(&c)))return error;}
- if(lite==2) {
-  const char *icon_agent="com.apple.iconservices.iconservicesagent";
-  if((error=append_job(&icon_agent)))return error;
- }
- for(const char *c=jobs;*c;) {if((error=append_job(&c)))return error;}
- for(const char *c=enable_jobs;*c;) {if((error=append_job_state(&c,0)))return error;}
- strlcat(policy,policy_tail,sizeof(policy));
- const char *directory="/private/var/db/com.apple.xpc.launchd";
- const char *path="/private/var/db/com.apple.xpc.launchd/disabled.plist";
- if((error=copyout(directory,scratch,strlen(directory)+1)))goto done;
- struct mkdir_args md={.path=scratch,.mode=0755};
- error=POLICY_CALL("launch policy mkdir", mkdir(p,&md,&result));
- if(error && error!=EEXIST)goto done;
- if((error=copyout(path,scratch,strlen(path)+1)))goto done;
- // With persistent Data the previous boot's file is there: this policy is rewritten in place on every boot (it must follow the
- // boot arguments). Symlinks are still refused (O_NOFOLLOW) and the fstat check below insists on a root-owned regular file.
- struct open_args op={.path=scratch,.flags=O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW,.mode=0644};
- if((error=POLICY_CALL("launch policy open", open(p,&op,&result))))goto done;
- fd=result;
- // The scratch page keeps the cache-mount environment slots at +0x400, so the policy (the lite list makes it longer than 0x200 bytes) goes
- // out in pieces through the 0x200 bytes at +0x200.
- for(size_t sent=0,total=strlen(policy);sent<total;) {
-  size_t piece=total-sent<0x1f0?total-sent:0x1f0;
-  if((error=copyout(policy+sent,scratch+0x200,piece)))goto done;
-  struct write_args wr={.fd=fd,.cbuf=scratch+0x200,.nbyte=piece};
-  user_ssize_t written=0;
-  if((error=POLICY_CALL("launch policy write", write(p,&wr,&written))))goto done;
-  if(written!=(user_ssize_t)piece){error=EIO;goto done;}
-  sent+=piece;
- }
- struct fchown_args owner={.fd=fd,.uid=0,.gid=0};
- if((error=POLICY_CALL("launch policy chown", fchown(p,&owner,&result))))goto done;
- struct fchmod_args mode={.fd=fd,.mode=0644};
- if((error=POLICY_CALL("launch policy chmod", fchmod(p,&mode,&result))))goto done;
- struct fsync_args sync={.fd=fd};
- if((error=POLICY_CALL("launch policy fsync", fsync(p,&sync,&result))))goto done;
- // Preserve the cache-mount environment slots at +0x400, +0x500, +0x600.
- struct fstat64_args sa={.fd=fd,.ub=scratch+0x800};struct stat64 st={0};
- if((error=POLICY_CALL("launch policy stat", sys_fstat64(p,&sa,&result))) || (error=copyin(sa.ub,&st,sizeof(st))))goto done;
- if(st.st_uid!=0 || st.st_gid!=0 || !S_ISREG(st.st_mode) || (st.st_mode&0777)!=0644 || st.st_size!=(off_t)(strlen(policy)))error=EINVAL;
- done:
- if(fd>=0){struct close_args cl={.fd=fd};int e=POLICY_CALL("launch policy close", sys_close(p,&cl,&result));if(!error)error=e;}
- // A real empty migration marker selects the qualified modern override loader.
- if(!error) {
-  const char *marker="/private/var/db/com.apple.xpc.launchd/disabled.migrated";
-  error=copyout(marker,scratch,strlen(marker)+1);
-  if(!error) {
-   struct open_args mark={.path=scratch,.flags=O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,.mode=0644};
-   error=POLICY_CALL("launch policy marker open", open(p,&mark,&result));
-   if(!error){struct close_args cl={.fd=result};error=POLICY_CALL("launch policy close", sys_close(p,&cl,&result));}
-   else if(error==EEXIST)error=0;
-  }
- }
- sheng_watchdog_policy_status=error;
- if(lite==2 && !error)printf("sheng launch policy: disabled com.apple.iconservices.iconservicesagent\n");
- printf("sheng bring-up watchdogd launch policy: %d (hardware watchdog not implemented)\n",error);
- return error;
+    /* Non-fatal P0-5 diagnostic: verify Preboot & Cryptexes/OS visibility before launchd. */
+    probe_path(p, scratch, "/System/Volumes/Preboot/Cryptexes/OS");
+    probe_path(p, scratch, "/System/Volumes/Preboot/84581E99-85BE-4957-AC53-2947E887B3E4");
+
+    if (!enabled && !jobs[0]) {
+        tb710fu_watchdog_policy_status = 0;
+        return 0;
+    }
+
+    char policy[2048];
+    policy[0] = '\0';
+    strlcat(policy, policy_head, sizeof(policy));
+    if (enabled) {
+        strlcat(policy, policy_watchdogd, sizeof(policy));
+    }
+    int error = 0;
+    for (const char *c = jobs; *c;) {
+        if ((error = append_job(policy, sizeof(policy), &c)) != 0) {
+            tb710fu_watchdog_policy_status = error;
+            printf("TB710FU boot-policy: invalid disable-jobs (%d)\n", error);
+            return error;
+        }
+    }
+    strlcat(policy, policy_tail, sizeof(policy));
+
+    int32_t result = 0;
+    int fd = -1;
+    const char *directory = "/private/var/db/com.apple.xpc.launchd";
+    const char *path = "/private/var/db/com.apple.xpc.launchd/disabled.plist";
+    if ((error = copyout(directory, scratch, strlen(directory) + 1)) != 0) {
+        goto done;
+    }
+    struct mkdir_args md = { .path = scratch, .mode = 0755 };
+    error = mkdir(p, &md, &result);
+    if (error && error != EEXIST) {
+        goto done;
+    }
+    if ((error = copyout(path, scratch, strlen(path) + 1)) != 0) {
+        goto done;
+    }
+    struct open_args op = {
+        .path = scratch,
+        .flags = O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW,
+        .mode = 0644,
+    };
+    if ((error = open(p, &op, &result)) != 0) {
+        goto done;
+    }
+    fd = result;
+    for (size_t sent = 0, policy_len = strlen(policy); sent < policy_len;) {
+        size_t piece = policy_len - sent < 0x1f0 ? policy_len - sent : 0x1f0;
+        if ((error = copyout(policy + sent, scratch + 0x200, piece)) != 0) {
+            goto done;
+        }
+        struct write_args wr = { .fd = fd, .cbuf = scratch + 0x200, .nbyte = piece };
+        user_ssize_t written = 0;
+        if ((error = write(p, &wr, &written)) != 0) {
+            goto done;
+        }
+        if (written != (user_ssize_t)piece) {
+            error = EIO;
+            goto done;
+        }
+        sent += piece;
+    }
+    struct fchown_args owner = { .fd = fd, .uid = 0, .gid = 0 };
+    if ((error = fchown(p, &owner, &result)) != 0) {
+        goto done;
+    }
+    struct fchmod_args mode = { .fd = fd, .mode = 0644 };
+    if ((error = fchmod(p, &mode, &result)) != 0) {
+        goto done;
+    }
+    struct fsync_args sync = { .fd = fd };
+    if ((error = fsync(p, &sync, &result)) != 0) {
+        goto done;
+    }
+    struct fstat64_args sa = { .fd = fd, .ub = scratch + 0x800 };
+    struct stat64 st = { 0 };
+    if ((error = sys_fstat64(p, &sa, &result)) != 0 ||
+        (error = copyin(sa.ub, &st, sizeof(st))) != 0) {
+        goto done;
+    }
+    if (st.st_uid != 0 || st.st_gid != 0 || !S_ISREG(st.st_mode) ||
+        (st.st_mode & 0777) != 0644 || st.st_size != (off_t)strlen(policy)) {
+        error = EINVAL;
+    }
+done:
+    if (fd >= 0) {
+        struct close_args cl = { .fd = fd };
+        int e = sys_close(p, &cl, &result);
+        if (!error) {
+            error = e;
+        }
+    }
+    if (!error) {
+        const char *marker = "/private/var/db/com.apple.xpc.launchd/disabled.migrated";
+        error = copyout(marker, scratch, strlen(marker) + 1);
+        if (!error) {
+            struct open_args mark = {
+                .path = scratch,
+                .flags = O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW,
+                .mode = 0644,
+            };
+            error = open(p, &mark, &result);
+            if (!error) {
+                struct close_args cl = { .fd = result };
+                error = sys_close(p, &cl, &result);
+            } else if (error == EEXIST) {
+                error = 0;
+            }
+        }
+    }
+    tb710fu_watchdog_policy_status = error;
+    printf("TB710FU boot-policy: disable-watchdogd=%u status=%d\n", enabled, error);
+    if (!error && enabled == 1u) {
+        /* The plist only gates launchd's job import; pl45b showed the job still ran
+         * (exec pid 84/239 watchdogd) and its brk #1 exit panicked the kernel. The
+         * kernel side of the same boot argument (patch 0050) is what keeps that exit
+         * from becoming a panic, so report both halves in one place. */
+        printf("TB710FU boot-policy: launchd override written; kernel watchdogd exit guard armed\n");
+    }
+    return error;
+}
+
+extern task_t proc_task(proc_t);
+extern int get_task_numacts(task_t);
+extern uint64_t get_task_phys_footprint(task_t);
+extern volatile uint32_t native_aes_kat_status __attribute__((weak_import));
+extern volatile uint32_t native_aes_registered __attribute__((weak_import));
+extern volatile uint32_t native_aes_completed __attribute__((weak_import));
+extern volatile uint32_t native_aes_nonce_key_uses __attribute__((weak_import));
+
+void
+tb710fu_dump_procs(void)
+{
+    unsigned count = 0;
+    printf("TB710FU PS: begin watchdog_policy=%d aes_kat=%u aes_reg=%u aes_done=%u aes_nonce=%u\n",
+           tb710fu_watchdog_policy_status,
+           &native_aes_kat_status ? native_aes_kat_status : 0u,
+           &native_aes_registered ? native_aes_registered : 0u,
+           &native_aes_completed ? native_aes_completed : 0u,
+           &native_aes_nonce_key_uses ? native_aes_nonce_key_uses : 0u);
+    for (int pid = 1; pid <= 256; ++pid) {
+        proc_t p = proc_find(pid);
+        if (p != PROC_NULL) {
+            char name[32] = { 0 };
+            proc_name(pid, name, (int)sizeof(name));
+            task_t t = proc_task(p);
+            int threads = t ? get_task_numacts(t) : -1;
+            uint64_t fp = t ? get_task_phys_footprint(t) : 0;
+            printf("TB710FU PS: pid=%d ppid=%d name=%s thr=%d fp=%llu\n",
+                   pid, proc_ppid(p), name, threads,
+                   (unsigned long long)fp);
+            proc_rele(p);
+            ++count;
+        }
+    }
+    printf("TB710FU PS: end count=%u\n", count);
+}
+
+/* ---------------------------------------------------------------------------
+ * COM5 debug shell: read-only VFS verbs.
+ *
+ * These run inside cdc_worker, a kernel thread created by
+ * kernel_thread_start_priority whose current_proc() is kernproc. There is no
+ * uthread behind it, so vfs_context_current() can resolve to a NULL BSD thread
+ * info; every call here therefore passes vfs_context_kernel() explicitly, which
+ * is the same context bsd_init.c uses for its own kernel-thread vnode lookup.
+ *
+ * Only one worker calls these, so the transfer buffers are plain file static
+ * arrays instead of kalloc_data: fewer symbols to depend on, and no failure path
+ * that could leave a page behind.
+ * ------------------------------------------------------------------------- */
+#define TB710FU_SHELL_PATH_MAX 256
+#define TB710FU_SHELL_LS_BYTES 5120
+#define TB710FU_SHELL_LS_ENTRIES 96
+#define TB710FU_SHELL_CAT_BYTES 4096
+
+static uint8_t gShellLsBuf[TB710FU_SHELL_LS_BYTES];
+static char gShellCatBuf[TB710FU_SHELL_CAT_BYTES];
+
+static const char
+*shell_type(enum vtype type)
+{
+    switch (type) {
+    case VREG: return "reg";
+    case VDIR: return "dir";
+    case VLNK: return "lnk";
+    case VBLK: return "blk";
+    case VCHR: return "chr";
+    case VSOCK: return "sock";
+    case VFIFO: return "fifo";
+    case VSTR: return "str";
+    case VCPLX: return "cplx";
+    case VBAD: return "bad";
+    default: return "non";
+    }
+}
+
+/* Resolves an absolute path to a vnode with an iocount held. The caller owns
+ * vnode_put() on success and nothing on failure. */
+static int
+shell_lookup(const char *path, vnode_t *vpp, vfs_context_t *ctxp)
+{
+    *vpp = NULL;
+    if (path == NULL || path[0] != '/') {
+        printf("TB710FU SHELL: an absolute path is required\n");
+        return EINVAL;
+    }
+    if (strlen(path) >= TB710FU_SHELL_PATH_MAX) {
+        printf("TB710FU SHELL: path too long (max %d)\n", TB710FU_SHELL_PATH_MAX - 1);
+        return ENAMETOOLONG;
+    }
+    *ctxp = vfs_context_kernel();
+    errno_t error = vnode_lookup(path, 0, vpp, *ctxp);
+    if (error != 0 || *vpp == NULL) {
+        *vpp = NULL;
+        printf("TB710FU SHELL: lookup %s -> %d\n", path, (int)error);
+        return error != 0 ? (int)error : ENOENT;
+    }
+    return 0;
+}
+
+/* VNOP_READDIR into one bounded transfer buffer. A directory with more entries
+ * than fit (or than the display cap) reports itself truncated instead of
+ * looping: the shell is a diagnostic, not a filesystem browser. */
+int
+tb710fu_shell_ls(const char *path)
+{
+    vnode_t vp = NULL;
+    vfs_context_t ctx = NULL;
+    int error = shell_lookup(path, &vp, &ctx);
+    if (error) {
+        return error;
+    }
+    if (!vnode_isdir(vp)) {
+        printf("TB710FU LS: %s is not a directory (%s)\n", path, shell_type(vnode_vtype(vp)));
+        vnode_put(vp);
+        return ENOTDIR;
+    }
+    uio_t uio = uio_create(1, 0, UIO_SYSSPACE, UIO_READ);
+    if (uio == NULL) {
+        vnode_put(vp);
+        printf("TB710FU LS: %s uio_create failed\n", path);
+        return ENOMEM;
+    }
+    (void)uio_addiov(uio, (user_addr_t)(uintptr_t)gShellLsBuf, sizeof(gShellLsBuf));
+    int eofflag = 0, numdirent = 0;
+    error = (int)VNOP_READDIR(vp, uio, 0, &eofflag, &numdirent, ctx);
+    user_ssize_t resid = uio_resid(uio);
+    uio_free(uio);
+    vnode_put(vp);
+    if (error != 0 || resid < 0) {
+        printf("TB710FU LS: %s readdir -> %d\n", path, error);
+        return error != 0 ? error : EIO;
+    }
+    /* d_reclen/d_namlen are the only authority here: the FS packs records of
+     * whatever size it likes into the buffer, and a zero-length record would
+     * otherwise spin forever. */
+    const unsigned header = (unsigned)(sizeof(struct dirent) -
+                                       sizeof(((struct dirent *)0)->d_name));
+    const unsigned used = (unsigned)(sizeof(gShellLsBuf) - (size_t)resid);
+    unsigned offset = 0, count = 0;
+    while (offset + header + 1u <= used) {
+        struct dirent *entry = (struct dirent *)(void *)(gShellLsBuf + offset);
+        if (entry->d_reclen < header + 1u || entry->d_reclen > used - offset ||
+            entry->d_namlen + 1u > entry->d_reclen - header) {
+            printf("TB710FU LS: %s malformed entry at %u (reclen=%u namlen=%u)\n",
+                   path, offset, (unsigned)entry->d_reclen, (unsigned)entry->d_namlen);
+            break;
+        }
+        if (count >= TB710FU_SHELL_LS_ENTRIES) {
+            printf("TB710FU LS: %s truncated after %u entries\n", path,
+                   (unsigned)TB710FU_SHELL_LS_ENTRIES);
+            break;
+        }
+        char name[sizeof(((struct dirent *)0)->d_name)];
+        memcpy(name, entry->d_name, entry->d_namlen);
+        name[entry->d_namlen] = '\0';
+        printf("TB710FU LS: %c %s\n",
+               entry->d_type == DT_DIR ? 'd' :
+               entry->d_type == DT_REG ? '-' :
+               entry->d_type == DT_LNK ? 'l' : '?', name);
+        ++count;
+        offset += entry->d_reclen;
+    }
+    if (!eofflag && count < TB710FU_SHELL_LS_ENTRIES) {
+        printf("TB710FU LS: %s more entries not shown\n", path);
+    }
+    printf("TB710FU LS: %s entries=%u eof=%d\n", path, count, eofflag);
+    return 0;
+}
+
+/* First 4096 bytes of a regular file. Printable bytes are passed through,
+ * newlines/tabs are literal, everything else becomes \xNN so a binary or a
+ * lossy console encoding cannot swallow the transcript. */
+int
+tb710fu_shell_cat(const char *path)
+{
+    static const char hex[] = "0123456789abcdef";
+    vnode_t vp = NULL;
+    vfs_context_t ctx = NULL;
+    int error = shell_lookup(path, &vp, &ctx);
+    if (error) {
+        return error;
+    }
+    if (!vnode_isreg(vp)) {
+        printf("TB710FU CAT: %s is not a regular file (%s)\n", path,
+               shell_type(vnode_vtype(vp)));
+        vnode_put(vp);
+        return EINVAL;
+    }
+    int resid = 0;
+    error = vn_rdwr(UIO_READ, vp, (caddr_t)gShellCatBuf, TB710FU_SHELL_CAT_BYTES, 0,
+                    UIO_SYSSPACE, IO_NODELOCKED, vfs_context_ucred(ctx), &resid,
+                    kernproc);
+    vnode_put(vp);
+    if (error != 0 || resid < 0) {
+        printf("TB710FU CAT: %s read -> %d\n", path, error);
+        return error != 0 ? error : EIO;
+    }
+    const int bytes = (int)TB710FU_SHELL_CAT_BYTES - resid;
+    char text[128];
+    unsigned used = 0;
+    printf("TB710FU CAT: begin %s\n", path);
+    for (int i = 0; i < bytes; ++i) {
+        char piece[4];
+        unsigned count = 0;
+        const char ch = gShellCatBuf[i];
+        if (ch == '\n' || ch == '\t') {
+            piece[count++] = ch;
+        } else if (ch == '\\') {
+            piece[count++] = '\\';
+            piece[count++] = '\\';
+        } else if (ch >= 0x20 && ch < 0x7f) {
+            piece[count++] = ch;
+        } else {
+            piece[count++] = '\\';
+            piece[count++] = 'x';
+            piece[count++] = hex[((unsigned)ch >> 4) & 0xfu];
+            piece[count++] = hex[(unsigned)ch & 0xfu];
+        }
+        if (used + count >= sizeof(text)) {
+            text[used] = '\0';
+            printf("%s", text);
+            used = 0;
+        }
+        memcpy(text + used, piece, count);
+        used += count;
+    }
+    if (used) {
+        text[used] = '\0';
+        printf("%s", text);
+    }
+    if (bytes > 0 && gShellCatBuf[bytes - 1] == '\n') {
+        printf("\n");
+    }
+    printf("TB710FU CAT: %s bytes=%d resid=%d\n", path, bytes, (int)resid);
+    return bytes;
+}
+
+/* size/mode/uid/gid/type without opening the file: VNOP_GETATTR is allowed to
+ * come without a preceding open, which keeps this usable on directories and on
+ * paths the caller may not write. */
+int
+tb710fu_shell_stat(const char *path)
+{
+    vnode_t vp = NULL;
+    vfs_context_t ctx = NULL;
+    int error = shell_lookup(path, &vp, &ctx);
+    if (error) {
+        return error;
+    }
+    struct vnode_attr va;
+    VATTR_INIT(&va);
+    VATTR_WANTED(&va, va_type);
+    VATTR_WANTED(&va, va_mode);
+    VATTR_WANTED(&va, va_uid);
+    VATTR_WANTED(&va, va_gid);
+    VATTR_WANTED(&va, va_data_size);
+    VATTR_WANTED(&va, va_nlink);
+    VATTR_WANTED(&va, va_fsid);
+    VATTR_WANTED(&va, va_fileid);
+    error = vnode_getattr(vp, &va, ctx);
+    vnode_put(vp);
+    if (error != 0) {
+        printf("TB710FU STAT: %s getattr -> %d\n", path, (int)error);
+        return error;
+    }
+    printf("TB710FU STAT: %s type=%s mode=%04o uid=%u gid=%u size=%llu "
+           "nlink=%llu fsid=%08x fileid=%llu\n",
+           path, shell_type(va.va_type), (unsigned)(va.va_mode & 07777u),
+           (unsigned)va.va_uid, (unsigned)va.va_gid,
+           (unsigned long long)va.va_data_size, (unsigned long long)va.va_nlink,
+           (unsigned)va.va_fsid, (unsigned long long)va.va_fileid);
+    return 0;
 }
