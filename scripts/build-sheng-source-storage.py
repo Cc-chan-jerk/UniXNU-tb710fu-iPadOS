@@ -187,6 +187,17 @@ def main():
     # signed hash tables are a separate firmware handoff, authenticated in XNU.
     boot_log_defaults = out / 'BootLogDefaults.c'
     boot_log_defaults.write_text(weak_defaults(device_source('BootLog.c')))
+    # The same generated-defaults policy for every diagnostic source in this
+    # archive: a component that is not built in gets a weak zero/empty
+    # definition, and its own strong definition wins when it is linked.
+    extra_defaults = []
+    for name in ('BootDiagExport.c', 'BootLatencyTrace.c', 'BootWatchdogPolicy.c',
+                 'BootUiTraceProbe.c', 'SourceStorage.cpp'):
+        path = device_source(name)
+        if path.is_file():
+            generated = out / (path.stem + 'Defaults' + path.suffix)
+            generated.write_text(weak_defaults(path))
+            extra_defaults.append(generated)
     anchor = out / 'RootAnchor.c'
     anchor.write_text('#include <stdint.h>\nconst uint8_t verified_root_key[395] = {' +
                       ','.join(str(b) for b in key) + '};\n')
@@ -227,7 +238,7 @@ OSDefineOperatorMethods(IOBlockStorageDevice)
                device_source('SourceStorage.cpp'), device_source('SourceRootPolicies.cpp'),
                device_source('SourceRootBinding.cpp'), device_source('BootLog.c'), boot_log_defaults, device_source('BootReset.c'),
                ROOT / 'kits/VerifiedRoot/src/verified_root.c',
-               ROOT / 'kits/VerifiedRoot/adapters/xnu_crypto.c', anchor]
+               ROOT / 'kits/VerifiedRoot/adapters/xnu_crypto.c', anchor, *extra_defaults]
     if int(os.environ['UNIXNU_IOS_VERSION'].split('.')[0]) >= 27:
         # The source path does not run BootProgress's process worker. Reuse its
         # native capture code in a separate worker owned by the UFS log.
