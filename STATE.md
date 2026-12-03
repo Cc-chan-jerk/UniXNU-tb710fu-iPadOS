@@ -692,6 +692,31 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 13:40 GMT+8
+阶段：G0（设备侧仍 PENDING）；用户提出偏航质疑后完成节点梳理
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）。
+本轮目标：判断用户“SM8650 不是 SM8550”的质疑是否成立，定位当前节点与偏航点。
+实际命令：
+  重读 AGENTS.md、docs/EXECUTION_CONTRACT.md、方案 v2、reports 下全部复核报告、STATE.md；运行完整预检。
+  对照 board.toml:5,8、deviceInfo/设备信息.md:9、方案 v2:42-43、components.toml:456-462、build-gop-legacy-display-27.py 与 package/*.cpp 的 SM8550 引用。
+  写 reports/2026-12-03-SM8650偏航梳理.md。
+  从 board.toml 的 components.include 移除 Sm8550Platform；从 feeds.toml 移除对应本地覆盖；删除 kits/Sm8550Platform/** 7 个文件。
+  package.sh --check --no-deps --os 27 → RC=0，87 patches；预检仍 PASS（34 项）。
+实际输出/文件行号：
+  board.toml:5=soc SM8650Q-AB、:8=soc_source sm8650；deviceInfo/设备信息.md:9=SM8650_8+128_60。
+  方案 v2:42 明列 sheng 的 SM8550 SoC 源与 ShengUfs/ShengHidInput/ShengNovatekTouch 绑定不可直接复用；:43 明列 TB710FU 同型号仓为直接复用来源。
+  components.toml:456-462 显示 Sm8550Platform 来自 UniXNU-sm8550-common.git；build-gop-legacy-display-27.py:540,545,741-745,910,912 引用 Sm8550Platform；package/BluetoothProbe.cpp:17 与 package/VideoProbe.cpp:22-23 引用 SM8550 头。
+成功/失败计数与停点：
+  偏航判定 1/1 成立；纠偏动作 3/3 完成；静态复验 2/2 通过。
+  当前停点：G2-H archive 10 的 display/input 配方需改为 TB710FU SM8650 硬件层；未产出 kernel.macho；G0/G1/G2/G3 仍 PENDING。
+新增或修改的文件路径：
+  board.toml、feeds.toml、kits/Sm8550Platform/**（删除）、reports/2026-12-03-SM8650偏航梳理.md、STATE.md。
+下一门禁：
+  以 repo/UniXNU-tb710fu 的 SM8650/TB710FU 硬件层重建 package/drivers 与 archive 10 配方；审计 ShengUfs 是否需替换；重跑 package/status/patch order 与 G2-H。设备未到场前无法进入 G0-D/G4/G5/G6，不能宣称用户态。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
