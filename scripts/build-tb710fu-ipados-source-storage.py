@@ -35,6 +35,15 @@ def main() -> None:
     if not device_kits.exists() and not device_kits.is_symlink():
         device_kits.parent.mkdir(parents=True, exist_ok=True)
         device_kits.symlink_to(device / "package", target_is_directory=True)
+    for relative in ("drivers/QcomGeniSpi",):
+        source = device / relative
+        destination = tree / relative
+        if not source.is_dir():
+            raise SystemExit(f"device driver source missing: {source}")
+        if destination.exists() or destination.is_symlink():
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.symlink_to(source, target_is_directory=True)
     for relative in ("kits/VerifiedRoot", "drivers/VirtioMmioBlock"):
         source = framework / relative
         destination = tree / relative
