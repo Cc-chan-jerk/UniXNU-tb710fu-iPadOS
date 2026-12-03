@@ -77,6 +77,38 @@ exit=0
 ## 证据日志
 
 ```text
+日期时间：2026-12-03 09:48 GMT+8
+阶段：G0（主机侧部分完成，设备侧未开始）
+预检输出摘要（贴完整命令与结果）：
+  本机与构建机均运行 python3 scripts/verify-doc-contract.py，结果 PASS（31 项）。
+  构建机完整输出见本文件“预检记录”段。
+本轮目标：修复第三次复核 4 个 P1；建立 Git 基线；同步构建机；初始化子模块。
+实际命令（本机）：
+  git init && git config user.name "TB710FU Port" && git config user.email "tb710fu-port@local" && git add -A && git commit -m "chore: establish execution contract baseline"
+  git add -A && git commit -m "chore: harden contract against bypass"
+  git add -A && git commit -m "docs: record 31-item preflight result"
+实际输出/文件行号：
+  基线提交 eec598e、加固提交 c7d9d9a、预检记录提交 8e069cb；本地工作区 0 项改动。
+  新增 scripts/tb.sh（强制 TB_WORK），新增 docs/CONTRACT-CORE-SHA256SUMS（核心契约哈希），新增 .gitattributes（* -text，防 CRLF 漂移）。
+  scripts/verify-doc-contract.py 新增：核心哈希校验、PASS 门禁证据路径校验、TB_WORK 包装器校验、6 个参考仓 git status 只读校验。
+  方案 v2 修订：G1 改为 git init + 复制 sheng 工作树（禁止对非空目录 clone）；AVB 行改为样本值 + G0 实读覆盖；G3 payload 改 86 MiB 起点/96 MiB 上限；D11 加 fairplayd.A2/adid 禁用；D8 加 data_gib 验收式。
+实际命令（构建机 192.168.5.198）：
+  tar -czf /tmp/tb710fu-repo-sync.tar.gz -C <workspace> repo  → sftp put → tar -xzf（98 MiB）
+  修复 UniXNU 16 个 submodule .git 文件中的 Windows 绝对 gitdir 为相对路径。
+  git config core.autocrlf false + git checkout -- . + git submodule foreach --recursive（仅用于消除 Windows→Linux 的 CRLF 差异；差异经 git diff --ignore-space-at-eol --numstat 验证为 0 内容变更）。
+  git -C UniXNU-sheng submodule update --init --recursive；git -C UniXNU-tb710fu submodule update --init --recursive（ShengUfs 首次 429，自动重试后成功）。
+实际输出/文件行号（构建机）：
+  7 个仓库与 gitlink commit 与本端一致；UniXNU/UniXNU-sheng/UniXNU-tb710fu submodule status 均无 +/- 前缀；预检 PASS（31 项）。
+成功/失败计数与停点：
+  主机侧：7/7 仓库同步成功；3/3 仓库子模块校验通过；31/31 预检项通过。
+  设备侧停点：本机 adb/fastboot 未安装且无串口；构建机 adb 可用但 `adb devices` 为空，fastboot 缺失，/dev/ttyUSB* 与 /dev/ttyACM* 不存在，lsusb 未见 Qualcomm。PAC 六核、check、backup、GPT 实测均未执行。
+新增或修改的文件路径：
+  AGENTS.md、docs/EXECUTION_CONTRACT.md、docs/CONTRACT-SHA256SUMS、docs/CONTRACT-CORE-SHA256SUMS、.gitattributes、scripts/verify-doc-contract.py、scripts/tb.sh、STATE.md、00-iPadOS27移植方案-v2.md。
+下一门禁：
+  G0 设备侧：等待真机以 9008/TWRP/ADB 之一连接到可访问主机；连接后按 scripts/tb.sh check → backup → 本机 GPT 只读实测 → PAC 六核取证顺序执行。G0 保持 PENDING。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
