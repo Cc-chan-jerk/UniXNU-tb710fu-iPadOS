@@ -174,3 +174,10 @@ unixnu = "../UniXNU"
 
 [package.defconfig]
 "ipados-27.0.1-24A446" = "tb710fu_ipados27_defconfig"
+
+# Linux bring-up: the RELEASE fileset reference needs sw_vers/flex host tools
+# that the Linux builder does not provide. Keep --allow-missing for the
+# candidate kernel.macho; strict fileset-reference matching stays a separate
+# G2 gate and is not claimed as PASS.
+[os_overrides."ipados-27.0.1-24A446".kernel.prelink]
+extra_args = ["--allow-missing"]
