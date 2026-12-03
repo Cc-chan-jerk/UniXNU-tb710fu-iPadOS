@@ -61,7 +61,7 @@ def prepare_hiddriverkit(include, out):
         header = destination / (stem + '.h')
         implementation = generated / (stem + '.iig.cpp')
         command = ['xcrun', 'iig', '--def', str(definition), '--header', str(header),
-                   '--impl', str(implementation), '--', '-I', str(destination), '-I', str(kernel_headers),
+                   '--impl', str(implementation), '--', '-I', str(include), '-I', str(kernel_headers),
                    '-x', 'c++', '-std=gnu++17', '-fno-exceptions', '-fno-rtti',
                    '-D__IIG=1', '-DPLATFORM_DriverKit=1', '-isysroot', str(sdk),
                    '-iframework', str(sdk / 'System/DriverKit/System/Library/Frameworks'),
