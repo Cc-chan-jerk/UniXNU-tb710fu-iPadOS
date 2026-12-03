@@ -48,3 +48,6 @@ firmware/wcn7850/*.bin
 *.key
 .env
 local.toml
+
+# Local trigger tooling (reads credentials from history; never commit)
+/work-trigger/
