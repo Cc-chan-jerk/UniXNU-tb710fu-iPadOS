@@ -22,7 +22,7 @@ CONFIG_XNU_OWNER_UNION_SYSTEMOS=y
 CONFIG_XNU_OWNER_DATA_VOLUME_UUID="00000000-0000-0000-0000-000000000000"
 
 CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y
-CONFIG_XNU_NATIVE_ADRENO=y
+CONFIG_XNU_NATIVE_ADRENO=n
 
 # TB710FU archives only. macos27-services is deliberately excluded for iPadOS.
 CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/tb710fu-cdc-log/libTb710fuCdcLog.a -Wl,-force_load,{tree}/build/sheng-source-storage/libShengSourceStorage.a -Wl,-force_load,{tree}/build/native-legacy-display/libTb710fuGopDisplay.a -Wl,-force_load,{tree}/build/tb710fu-a750/libTb710fuA750.a -Wl,-force_load,{tree}/build/tb710fu-power/libTb710fuPower.a -Wl,-force_load,{tree}/build/tb710fu-adsp/libTb710fuAdsp.a -Wl,-force_load,{tree}/build/tb710fu-input/libTb710fuInput.a -Wl,-force_load,{tree}/build/tb710fu-wifi/libTb710fuWifi.a -Wl,-force_load,{tree}/build/tb710fu-bt/libTb710fuBt.a"
