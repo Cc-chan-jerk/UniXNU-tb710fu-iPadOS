@@ -134,6 +134,33 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 10:13 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 静态门禁检查通过
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（32 项）。
+本轮目标：纠正“必须知道精确存储容量”的过度约束，并完成设备无关的 G1 静态配置。
+实际命令：
+  AGENTS.md / docs/EXECUTION_CONTRACT.md / 方案 v2 / scripts/verify-doc-contract.py 修订为“固定起点 + 保守窗口”。
+  复制 299 个 TB710FU 设备源码文件、39 个补丁、zorn SM8650 DTSI；新建 dts/tb710fu.dts。
+  改 board.toml：tb710fu/SM8650Q-AB、userdata 5,105,064..27,387,303（85 GiB 保守窗口）、data_gib=64、payload 86 MiB、kern.maxvnodes=82944、J820AP ADT。
+  改 feeds.toml：本地 sm8650；XnuPrelink 固定到框架 gitlink 34c80648...；unixnu.lock 删除 sm8550。
+  dtc -I dts -O dtb -i soc/dts -o build/tb710fu/tb710fu.dtb dts/tb710fu.dts → RC=0。
+  python3 ../UniXNU/unixnu status --json -D . → RC=0；输出路径 out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27。
+  bash scripts/package.sh --check --no-deps --os 27 → RC=0，列出 90+ 补丁顺序。
+实际输出/文件行号：
+  本机提交：30b1c1b（128GB 推断报告）、9db715b（板级配置）、7dd4430（feeds/XnuPrelink）。
+  status 输出 profile=arm64e、page_size=4096、os_profile=ipados-27.0.1-24A446、kernelcache_sha256=38e6d9fa…。
+  dtc 与 package.sh --check 均在构建机通过；--check 只列出补丁顺序，未执行 git apply，也未构建内核。
+成功/失败计数与停点：
+  G1 静态门禁：status 1/1、package.sh --check 1/1、dtc 1/1 通过。
+  G1 仍标 PENDING：补丁实际可应用性、G2 内核构建、G0-D PAC/备份/GPT 都未执行；不得把 G1 标 PASS。
+新增或修改的文件路径：
+  AGENTS.md、docs/EXECUTION_CONTRACT.md、docs/CONTRACT-SHA256SUMS、docs/CONTRACT-CORE-SHA256SUMS、scripts/verify-doc-contract.py、STATE.md、00-iPadOS27移植方案-v2.md、board.toml、feeds.toml、unixnu.lock、configs/tb710fu_ipados27_defconfig、dts/tb710fu.dts、soc/dts/sm8650.dtsi、patches/tb710fu/**、package/**、scripts/**、tools/**。
+下一门禁：
+  G2 前先验证补丁对 XNU/ShengUfs 源码可应用（git apply --check）；再在构建机跑 native kernel + strict prelink。G0-D 仍等真机。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
@@ -147,7 +174,7 @@ exit=0
 
 ## 已锁定但尚未执行的约束
 
-- 真机 8 GB RAM + 128 GB UFS；本机 UFS 几何未实测前禁止写 `board.toml`。
+- 真机 8 GB RAM + 128 GB UFS；型号存在 8+128/8+256/12+256。采用固定起点 `5,105,064` + 保守 85 GiB 窗口与 64 GiB Data，精确 GPT 实测用于核对/扩容，不是 G1 前置条件。
 - 所有 `tb710fu.py` 调用前设置 `TB_WORK=<本目录>/work`。
 - 回滚索引一律以 G0 `check` 实读覆盖，样本值不得写成定值。
 - iPadOS 侧 `kern.maxvnodes=82944`。
