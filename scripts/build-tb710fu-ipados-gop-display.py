@@ -585,17 +585,23 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
          '                source->getLength(),sourceStride,width,height)) {\n',
          '                bootMapping->getLength(),video.v_rowBytes,sourcePixels,\n'
          '                sourceBytes,sourceStride,width,height)) {\n'),
-        ('        if(!source || PE_current_console(&video) || video.v_baseAddr!=bootMapping->getPhysicalAddress() || video.v_width!=width || video.v_height!=height)return;\n'
-         '        uint8_t *out=reinterpret_cast<uint8_t *>(bootMapping->getVirtualAddress());\n'
-         '        for(uint32_t y=0;y<height && uint64_t(y+1)*video.v_rowBytes<=bootMapping->getLength();++y)\n'
-         '            if(source->readBytes(uint64_t(y)*shownStride,out+uint64_t(y)*video.v_rowBytes,uint64_t(width)*4)!=uint64_t(width)*4)return;\n',
+        ('        IOMemoryMap *source=memory->map(kIOMapAnywhere|kIOMapReadOnly|kIOMapCopybackCache);\n'
+         '        if(!source || !source->getVirtualAddress() || source->getLength()<allocation) {\n'
+         '            OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNoMemory,request,0);return;\n'
+         '        }\n'
+         '        flush_dcache64((addr64_t)source->getVirtualAddress(),(unsigned)source->getLength(),false);\n',
+         '        IOMemoryMap *source=memory->map(kIOMapAnywhere|kIOMapReadOnly|kIOMapCopybackCache);\n'
+         '        if(!source || !source->getVirtualAddress() || source->getLength()<allocation) {\n'
+         '            OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNoMemory,request,0);return;\n'
+         '        }\n'
          '        uint64_t sourceOffset=0,sourceBytes=0;\n'
-         '        const uint64_t baseOffset=native_legacy_surface_base_offset(directSlots[shownSlot].surface);\n'
-         '        if(!source || PE_current_console(&video) || video.v_baseAddr!=bootMapping->getPhysicalAddress() || video.v_width!=width || video.v_height!=height ||\n'
-         '           !tb710fu_gop_plane_span(baseOffset,shownStride,height,source->getLength(),&sourceOffset,&sourceBytes))return;\n'
-         '        uint8_t *out=reinterpret_cast<uint8_t *>(bootMapping->getVirtualAddress());\n'
-         '        for(uint32_t y=0;y<height && uint64_t(y+1)*video.v_rowBytes<=bootMapping->getLength();++y)\n'
-         '            if(source->readBytes(sourceOffset+uint64_t(y)*shownStride,out+uint64_t(y)*video.v_rowBytes,uint64_t(width)*4)!=uint64_t(width)*4)return;\n'),
+         '        const uintptr_t sourceAddress=(uintptr_t)source->getVirtualAddress();\n'
+         '        if(!tb710fu_gop_plane_span(sourceBaseOffset,sourceStride,height,source->getLength(),&sourceOffset,&sourceBytes) ||\n'
+         '           sourceOffset>UINTPTR_MAX-sourceAddress) {\n'
+         '            OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n'
+         '        }\n'
+         '        const void *sourcePixels=(const void *)(sourceAddress+sourceOffset);\n'
+         '        flush_dcache64((addr64_t)source->getVirtualAddress(),(unsigned)source->getLength(),false);\n'),
         ('                       native_legacy_surface_bounds(width,height,native_legacy_surface_stride(surface),\n'
          '                           native_legacy_surface_allocation(surface),memory->getLength())) {\n',
          '                       native_legacy_surface_bounds(width,height,native_legacy_surface_stride(surface),\n'
