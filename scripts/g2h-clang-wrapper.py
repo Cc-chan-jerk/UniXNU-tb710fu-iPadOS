@@ -12,7 +12,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REAL = os.environ.get("UNIXNU_G2H_REAL_CLANG", "/opt/unixnu-linux/llvm/bin/clang-24")
+REAL = os.environ.get("UNIXNU_G2H_REAL_CLANG", "/opt/unixnu-linux/llvm/bin/clang-24.real")
 TARGET = "arm64e-apple-ios27.0"
 
 
