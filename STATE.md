@@ -1075,6 +1075,29 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 15:51 GMT+8
+阶段：G0（设备侧仍 PENDING）；G2-H 产出 native-only kernel.macho
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）；完整输出见本文件 14:27 预检记录。
+本轮目标：消掉剩余 34 条链接引用并产出 kernel.macho。
+实际命令：
+  新增 package/Tb710fuLinkDefaults.c，逐符号 weak 默认覆盖 34 条诊断引用。
+  A750 的 native_gop_handoff_call / native_gop_handoff_memory / boot_log_export_put 降为 weak，解决 3 个 duplicate symbol。
+  unixnu kernel --skip-prelink 产出 native-only kernel.macho；strict prelink 因 Native __DATA overlaps a retained segment 失败。
+实际输出/文件行号：
+  链接无 undefined；native-only kernel.macho 25,378,880 bytes，SHA-256 be5da76a31f45b405ccd136d3d1110ad8552e34118c012279f08b71bbd596062。
+  产物落 artifacts/2026-12-03-kernel-native/（kernel.macho、kernel.json、kernel.map.json、SHA256SUMS、README.md）。
+  kernel.json: mode=native-only、prelink_skipped=true、kernelcache_kexts_added=false、boot_verified=false。
+成功/失败计数与停点：
+  链接 1/1 通过；native-only kernel.macho 1/1 产出；strict prelink 0/1（Native __DATA overlaps a retained segment）。
+  阶段仍 G0/G2 PENDING；未 payload、未最终镜像、未用户态。
+新增或修改的文件路径：
+  package/Tb710fuLinkDefaults.c、package/Tb710fuA750/Tb710fuA750Driver.cpp、board.toml、scripts/build-tb710fu-ipados-gop-display.py、artifacts/2026-12-03-kernel-native/*、reports/2026-12-03-G2H链接停点.md、STATE.md。
+下一门禁：
+  修 Native __DATA overlaps a retained segment；恢复 RELEASE fileset reference 与 --fileset-reference；strict prelink 通过后才可把 G2 的 prelink 子项记为 PASS，并进入 G3-H payload。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
