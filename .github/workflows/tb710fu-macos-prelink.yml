@@ -1,0 +1,82 @@
+name: TB710FU macOS strict prelink
+
+on:
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only validate tools, paths, profile and kernelcache
+        type: boolean
+        default: true
+      core_ref:
+        description: UniXNU core commit or branch
+        type: string
+        default: 137740473de6ce9026484f69eb3c5d1703cf77ee
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tb710fu-macos-prelink-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prelink:
+    runs-on: macos-26
+    timeout-minutes: 150
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      JOBS: 8
+      GH_TOKEN: ${{ github.token }}
+      CHECK_ONLY: ${{ inputs.check_only && '1' || '0' }}
+    steps:
+      - name: Check out device sources
+        uses: actions/checkout@v4
+        with:
+          path: device
+          submodules: false
+
+      - name: Check out core sources
+        uses: actions/checkout@v4
+        with:
+          repository: UniXNU/UniXNU
+          ref: ${{ inputs.core_ref }}
+          path: UniXNU
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install macOS host tools
+        run: |
+          brew install flex bison m4
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Fetch private kernelcache
+        run: |
+          gh release download prelink-inputs-24A446 \
+            --repo "${{ github.repository }}" \
+            --pattern kernelcache.decompressed \
+            --dir "$RUNNER_TEMP"
+          echo "KERNELCACHE=$RUNNER_TEMP/kernelcache.decompressed" >> "$GITHUB_ENV"
+          shasum -a 256 "$RUNNER_TEMP/kernelcache.decompressed"
+
+      - name: Run macOS prelink script
+        working-directory: device
+        env:
+          CORE: ${{ github.workspace }}/UniXNU
+        run: |
+          chmod +x scripts/build-tb710fu-macos-prelink.sh
+          scripts/build-tb710fu-macos-prelink.sh
+
+      - name: Upload prelink result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tb710fu-macos-prelink
+          path: |
+            device/artifacts/macos-prelink-*/
+            UniXNU/out/tb710fu/*/*/logs/*.log
+          if-no-files-found: warn
+          retention-days: 7
