@@ -25,7 +25,7 @@ python3 scripts/verify-doc-contract.py
 
 | 阶段 | 允许动作 | 进入下一阶段的条件 |
 |---|---|---|
-| G0 | 只读检查、 PAC 六核核验、备份、本机 GPT 实测、子模块初始化；设备侧未完成时允许准备 G1 静态骨架（`board.toml`/defconfig/patch series/ADT 差异清单），但 `[userdata]` 保持占位、禁止生成 `data.dbr`、禁止把 G1 标 `PASS` | PAC 六核通过；备份有 sha256 与芯片序列号；本机 userdata LBA 已记录并覆盖参考值；子模块 gitlink 已核对 |
+| G0 | 只读检查、 PAC 六核核验、备份、本机 GPT 实测、子模块初始化；设备侧未完成时允许 G1 静态骨架、G2-H 设备无关编译（kernel native build、strict prelink、ABI 审计）与 G3-H 候选 payload/trust cache 构建，但 `[userdata]` 使用保守窗口、禁止生成最终 `data.dbr`、禁止 AVB 最终签名与分区写入 | PAC 六核通过；备份有 sha256 与芯片序列号；本机 userdata LBA 已记录并覆盖参考值；子模块 gitlink 已核对 |
 | G1 | 克隆/新建 board.toml、defconfig、patch series、ADT 差异清单 | `package.sh --check --os 27` 通过；`status --json` 与预期一致；ADT 含 sRGB、无刘海、无 CTRR、`vmm-present=1`、`kern.maxvnodes=82944` |
 | G2 | 内核 native build、strict prelink、ABI 审计 | kernel.macho 产出且 manifest 匹配；prelink regression 全绿；不靠 `--allow-missing` 放行新增缺口 |
 | G3 | Data seed、payload、runtime、trust cache | seed UUID/SHA 锁定并离线备份；`data_gib×2^30 + root 镜像 + 1 GiB 日志区 ≤ 本机 userdata 字节数`；payload ≤ 96 MiB |
@@ -35,6 +35,8 @@ python3 scripts/verify-doc-contract.py
 | G7 | 回归、产物同步、收尾 | 中间产物清理；`restore --dry-run` 通过；所有产物回本目录并核对 SHA-256 |
 
 **硬规则**：上一阶段未标 `PASS`，不得执行下一阶段的任何命令。阶段状态只允许在拿到证据后由 `PENDING` 改为 `PASS`，不得直接跳标。
+
+**G0-D 例外**：G0 设备侧未完成时，G2-H/G3-H 的纯主机侧构建按 G0 允许动作执行，不视为进入下一阶段；可在证据日志中记“子检查通过”，但 G0/G1/G2/G3 的阶段状态仍为 `PENDING`。依据见 `reports/2026-12-03-G2设备无关编译拆分复核.md`。
 
 ---
 

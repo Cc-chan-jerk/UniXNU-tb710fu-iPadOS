@@ -38,7 +38,7 @@
 - 不得修改任何参考仓库；不得把中间产物散落到 `tb710fu-hyperos/` 或其他仓库。
 - 所有命令超时不超过 300 秒；长任务拆段或后台执行。
 - **遇到难题不准跳过或删除**：禁止删除代码、注释断言、跳过步骤、造空实现或改门禁状态来绕过失败。必须先记录失败原文、定位根因、给出可复现证据，准确处理并通过验证后，才能进入下一步。
-- G0 设备侧未完成时，允许准备 G1 静态骨架（`board.toml`、defconfig、patch series、ADT 差异清单），但 `[userdata]` 必须保持占位，禁止生成 `data.dbr`，禁止把 G1 标 `PASS`。
+- G0 设备侧未完成时，允许执行 G1 静态骨架、G2-H 设备无关编译（kernel native build、strict prelink、ABI 审计）与 G3-H 候选 payload/trust cache 构建；`[userdata]` 使用固定起点 + 保守窗口，禁止把末位写到未实测盘尾，禁止生成最终 `data.dbr`，禁止 AVB 最终签名、`flash --dry-run` 和分区写入，禁止把 G0/G1/G2/G3 标 `PASS`。分项依据见 `reports/2026-12-03-G2设备无关编译拆分复核.md`。
 
 ## 3. 事实与证据纪律
 

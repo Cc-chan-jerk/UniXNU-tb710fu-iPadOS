@@ -74,6 +74,48 @@ TB710FU iPadOS 27 执行契约预检
 exit=0
 ```
 
+```text
+时间：2026-12-03 11:36 GMT+8（G2-H 设备无关编译拆分后）
+命令：python3 scripts/verify-doc-contract.py
+TB710FU iPadOS 27 执行契约预检
+  OK  核心哈希一致：AGENTS.md
+  OK  核心哈希一致：docs/EXECUTION_CONTRACT.md
+  OK  核心哈希一致：scripts/verify-doc-contract.py
+  OK  核心哈希一致：scripts/tb.sh
+  OK  核心哈希一致：docs/CONTRACT-SHA256SUMS
+  OK  核心哈希一致：.gitattributes
+  OK  哈希一致：00-iPadOS27移植方案-v2.md
+  OK  哈希一致：reports/2026-12-03-方案v2独立复核.md
+  OK  哈希一致：reports/2026-12-03-全局二次独立复核.md
+  OK  当前阶段：G0
+  OK  红线存在：真机 8 GB RAM + 128 GB UFS
+  OK  红线存在：TB_WORK 产物落点
+  OK  红线存在：82944 maxvnodes
+  OK  红线存在：vendor_boot 96 MiB
+  OK  红线存在：写盘 dry-run
+  OK  红线存在：唯一数据分区红线
+  OK  红线存在：300 秒命令上限
+  OK  红线存在：grep -c 精确核对
+  OK  红线存在：上下文压缩后重跑
+  OK  红线存在：遇难题不跳过或删除
+  OK  红线存在：设备无关编译拆分
+  OK  方案正文含：8 GB RAM + 128 GB UFS
+  OK  方案正文含：ipados-27.0.1-24A446
+  OK  方案正文含：固定起点 5,105,064
+  OK  方案正文含：保守窗口
+  OK  方案正文含：设备无关编译
+  OK  最新复核报告含 P0-3 与 TB_WORK 结论
+  OK  TB_WORK 包装器存在并设置工作目录
+  OK  参考仓库干净：UniXNU
+  OK  参考仓库干净：UniXNU-sheng
+  OK  参考仓库干净：UniXNU-tb710fu
+  OK  参考仓库干净：UniXNU-zorn
+  OK  参考仓库干净：tb710fu-hyperos
+  OK  参考仓库干净：tb710fu-macos
+结果：PASS（34 项）。允许在当前阶段 G0 内工作。
+exit=0
+```
+
 ## 证据日志
 
 ```text

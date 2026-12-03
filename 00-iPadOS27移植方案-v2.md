@@ -122,12 +122,14 @@
 
 ### G2 · 内核与预链接（构建机）
 
+- **编译时机**：G2 的设备无关编译（kernel native build、strict prelink、ABI 审计）可在 G0 设备侧完成前启动；这些步骤只依赖源码、defconfig、补丁、SDK 与 Linux 工具链。G0-D 只阻塞 AVB 最终签名、`flash --dry-run`、分区写入与真机验收。G2-H 子检查通过不等于 G2 阶段 PASS；依据见 `reports/2026-12-03-G2设备无关编译拆分复核.md`。
 - 依次构建：`build-corecrypto-14.py` ×2、`ArmDTPlatform`、`ArmCpu`、TB710FU 硬件 archives（`cdc-log`、`source-storage`、`gop-display`、`a750`、`power`、`adsp`、`input`、`wifi`、`bt`）、sheng 风格的 iOS27 runtime 工具、`build-fileset-release-reference.py --lto`。
 - 严格预链接到 24A446 kernelcache，`regression_policy` 按 profile 执行；不靠 `--allow-missing` 放行新缺口。
 - 门槛：`kernel.macho` 产出、manifest 匹配、prelink regression 全绿；记录 native run id、prelink run id、SHA-256。
 
 ### G3 · 运行时、Data 与 payload
 
+- G3-H 候选 payload/trust cache 可在 G0-D 前构建；最终 Data seed 必须服从 `data_gib×2^30 + OS/SystemOS 镜像 + 1 GiB 日志区 ≤ 实际 userdata 字节数`，GPT 实测用于核对与扩容。
 - 首次执行 `--init-data` 生成 APFS Data 种子，锁定 UUID/SHA；之后只用 `--data-ramdisk` 复用。
 - 构建 payload/FAT：`size_mib` 按 24A446 kernel/Data/trust addon 实际体积计算，**硬上限 96 MiB，起点 86 MiB**；sheng 的 176 MiB 明确不可用于本板。
 - 用 24A446 的 StaticTrustCache / Cryptex1,SystemTrustCache 与 AppSync owner trust bundle 组装。

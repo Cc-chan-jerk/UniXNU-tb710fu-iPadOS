@@ -157,6 +157,7 @@ def main() -> int:
         "grep -c 精确核对": "grep -c",
         "上下文压缩后重跑": "上下文压缩",
         "遇难题不跳过或删除": "遇到难题不准跳过或删除",
+        "设备无关编译拆分": "设备无关编译",
     }
     for label, needle in redlines.items():
         if needle not in agents_text and needle not in contract_text:
@@ -166,7 +167,7 @@ def main() -> int:
 
     # 4. Document bodies still contain the 128 GB correction.
     plan_text = read(PLAN)
-    for needle in ["8 GB RAM + 128 GB UFS", "ipados-27.0.1-24A446", "固定起点 5,105,064", "保守窗口"]:
+    for needle in ["8 GB RAM + 128 GB UFS", "ipados-27.0.1-24A446", "固定起点 5,105,064", "保守窗口", "设备无关编译"]:
         if needle not in plan_text:
             errors.append(f"方案正文缺少关键约束：{needle!r}")
         else:
