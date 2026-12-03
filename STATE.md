@@ -201,6 +201,33 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 10:36 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 补丁顺序应用检查通过
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（32 项）。完整输出见上一条预检记录。
+本轮目标：在 G0 设备侧未完成时完成 G1 最后一个静态验证：patch_order 逐条顺序 git apply。
+实际命令（构建机）：
+  unixnu fetch -D . --os 27 xnu ShengUfsPort → RC=1，git fetch 经代理截断。
+  curl 下载 xnu@ac9718fb 与 ShengUfs@99d8bcd3 的 codeload tarball → RC=0（18 MiB / 69 KiB）。
+  python3: 按 unixnu status --json 的 patch_order 在临时树中逐条 git apply -p1。
+实际输出/文件行号：
+  首次独立 --check：99 项中 82 OK / 17 FAIL；确认多数失败来自“逐条独立应用”未包含前置补丁。
+  顺序应用首次失败：index 75 core/0001，bsd/vfs/vfs_syscalls.c:5390；补丁依赖 XNU_TARGET_OS_OSX owner-root 块，iPadOS 侧不存在，文件保留并在 series 中注明排除原因。
+  顺序应用二次失败：index 75 core/0002，bsd/kern/kern_exit.c:1606；依赖 macOS BootUiTrace/native_exit_trace，排除并注明。
+  顺序应用三次失败：index 77 core/0005，osfmk/console/serial_console.c:266；依赖 console_mirror 块，排除并注明。
+  顺序应用四次失败：index 84 gpu-abi/0003，bsd/vfs/kpi_vfs.c:484；依赖 macOS gpu-bundle-system=1 bindfs rootless view，排除并注明。
+  最终顺序应用：total=95，applied_before_fail=95，failed=0。
+成功/失败计数与停点：
+  G1 静态门禁：status 1/1、package.sh --check 1/1、dtc 1/1、patch_order 顺序应用 95/95 全部通过。
+  G1 仍标 PENDING：G0 设备侧 PAC/备份/GPT 未通过，按契约不得把 G1 标 PASS，也不得启动 G2 内核构建。
+新增或修改的文件路径：
+  patches/tb710fu/xnu/core/series（排除 0001/0002/0005 并记录原因）
+  patches/tb710fu/xnu/gpu-abi/series（排除 0003 并记录原因）
+下一门禁：
+  G0-D 真机接入后完成 PAC 六核、check、备份、GPT 核对；随后把 G0/G1 标 PASS，再进入 G2 native kernel + strict prelink。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：

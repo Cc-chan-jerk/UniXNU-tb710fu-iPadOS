@@ -1,11 +1,19 @@
 # TB710FU iPadOS 27 core series.
 # macOS-only patches 0010-0013 and 0015 are deliberately excluded; see
 # reports/2026-12-03-方案v2独立复核.md P2-7.
-0001-tb710fu-gate-owner-authenticated-open.patch
-0002-tb710fu-gate-optional-exit-trace.patch
+# 0001-tb710fu-gate-owner-authenticated-open.patch is macOS-only: its hunk
+# requires the XNU_TARGET_OS_OSX owner-root block, which does not exist in the
+# iPadOS 27 kernel source. Excluded after git apply --check failure at
+# bsd/vfs/vfs_syscalls.c:5390.
+# 0002-tb710fu-gate-optional-exit-trace.patch is macOS-only: it gates a
+# BootUiTrace/native_exit_trace hook absent from the iPadOS 27 series.
+# Excluded after git apply --check failure at bsd/kern/kern_exit.c:1606.
 0003-tb710fu-kernel-stack-alignment.patch
 0004-native-4k-bootstrap-pool-9g.patch
-0005-tb710fu-cdc-kernel-log-tap.patch
+# 0005-tb710fu-cdc-kernel-log-tap.patch depends on a console_mirror block that
+# is absent from XNU ac9718fb plus the selected framework series. git apply
+# --check fails at osfmk/console/serial_console.c:266. Patch file preserved;
+# excluded until the missing dependency is explicitly ported.
 0006-tb710fu-source-storage-start.patch
 0007-tb710fu-cdc-start.patch
 0008-tb710fu-prelink-overlap-no-hint.patch

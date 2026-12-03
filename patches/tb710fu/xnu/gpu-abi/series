@@ -2,7 +2,9 @@
 # Strictly separate from patches/xnu/core/.
 0001-tb710fu-adreno-pmap-user-mappings.patch
 0002-tb710fu-scanout-writecombine.patch
-0003-tb710fu-bindfs-rootless-label.patch
+# 0003-tb710fu-bindfs-rootless-label.patch is macOS-only: it depends on the
+# gpu-bundle-system=1 bindfs rootless view, which iPadOS does not use.
+# Excluded after git apply --check failure at bsd/vfs/kpi_vfs.c:484.
 0004-tb710fu-smp-secondary-ttbr-clean.patch
 0005-tb710fu-workloop-and-pmap-batch.patch
 0006-tb710fu-verified-cryptex-auth.patch
