@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <string.h>
 
+extern "C" {
 extern volatile uint32_t native_legacy_direct[14];
 extern volatile uint32_t native_legacy_swapstat[16];
 
@@ -28,4 +29,5 @@ void tb710fu_gop_frame_command(const char *arg, void (*emit)(const char *, size_
         static const char message[] = "TB710FU FRAME error reason=not-implemented-in-ipados-candidate\n";
         emit(message, sizeof(message) - 1);
     }
+}
 }
