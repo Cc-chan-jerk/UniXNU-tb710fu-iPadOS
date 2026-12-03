@@ -349,6 +349,34 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-03 11:17 GMT+8
+阶段：G0（设备侧仍 PENDING）；G1 源码夹具修复尝试
+预检输出摘要（贴完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（32 项）。
+本轮目标：修复三个 host 检查对 XNU 精确提交源码的依赖。
+实际命令：
+  re-download xnu@ac9718fb codeload tarball（重启后 /tmp 清空）。
+  git fetch --depth 1 https://gh-proxy.com/https://github.com/apple-oss-distributions/xnu.git ac9718fb...
+  git tag -d ac9718fb...（移除会造成歧义的本地 tag）
+  ln -sfn ../UniXNU/patches .work/UniXNU/patches
+  ln -sfn ../UniXNU/profiles .work/UniXNU/profiles
+  重跑 check_live_console_capture.py / check_live_xnu_adapter.py / check_ramoops_snapshot.py。
+实际输出/文件行号：
+  re-download：DOWNLOAD_OK，18 MiB。
+  git fetch：FETCH_RC=0；git cat-file -t ac9718fb... → commit；git show ac9718fb...:osfmk/console/serial_console.c → 真实源码。
+  console capture：前两个缺失输入已补齐，最终停在 patches/xnu/0004-tb710fu-ramoops-console.patch 不存在。
+  live_xnu_adapter / ramoops_snapshot：同样停在该补丁不存在。
+  同型号参考仓中该补丁文件确实缺失；docs/GREENBAR_AUDIT.md:142 与 docs/RAMOOPS.md:27 只记录摘要/验证结果，不含可重建的完整 diff。
+成功/失败计数与停点：
+  源码夹具 1/1 解决；3 个检查仍被同一缺失补丁阻断。未从摘要臆造补丁，未改参考仓源码。
+  G0/G1 仍 PENDING，G2 继续 blocked。
+新增或修改的文件路径：
+  仅构建机 .work/（gitignored）夹具与符号链接；STATE.md。
+下一门禁：
+  若能取得 0004-tb710fu-ramoops-console.patch 的完整原文，放回 patches/xnu/ 后重跑三个检查；否则保留为已取证的参考仓缺口。
+```
+
+```text
 日期时间：
 阶段：
 预检输出摘要（贴完整命令与结果）：
