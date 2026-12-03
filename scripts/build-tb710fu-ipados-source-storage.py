@@ -5,10 +5,10 @@ The framework recipe defaults both --tree and --device to its own resolved-tree
 root when invoked by `unixnu build kernel`. That misses package/BootLog.c and
 other device-owned sources. This wrapper binds --tree to the resolved tree and
 --device to the UNIXNU_DEVICE path that kernel.py supplies, then forwards the
-remaining arguments unchanged. It also links the framework's VerifiedRoot and
-VirtioMmioBlock interface directories into the resolved tree, because the recipe
-compiles ShengUfs with those include paths. It does not replace any assertion,
-policy check, or source file.
+remaining arguments unchanged. It also links the device package as tree/kits/sheng
+and links the framework's VerifiedRoot and VirtioMmioBlock interface directories
+into the resolved tree, because the following display and source-storage recipes
+read those paths. It does not replace any assertion, policy check, or source file.
 """
 import os
 import subprocess
@@ -28,6 +28,10 @@ def main() -> None:
     if not catalog.is_symlink():
         raise SystemExit("Expected the fixed framework catalog link in the resolved tree")
     framework = catalog.resolve().parent
+    device_kits = tree / "kits/sheng"
+    if not device_kits.exists() and not device_kits.is_symlink():
+        device_kits.parent.mkdir(parents=True, exist_ok=True)
+        device_kits.symlink_to(device / "package", target_is_directory=True)
     for relative in ("kits/VerifiedRoot", "drivers/VirtioMmioBlock"):
         source = framework / relative
         destination = tree / relative
