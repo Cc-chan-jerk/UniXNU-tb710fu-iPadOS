@@ -112,18 +112,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INIT_DATA: ${{ inputs.init_data }}
         run: |
-          # G3 only. scripts/package.sh == "unixnu release", whose steps are
-          # (kernel, package, firmware, payload) plus bootimg+verify (cli.py:343).
-          # The firmware step needs a uefi-sheng checkout and bootimg calls
-          # need_uefi (cli.py:210); both belong to G4. payload.py never calls
-          # need_uefi, so the payload builds without a firmware volume.
-          # --kernel hands payload.py:137 the strict-prelink Mach-O (cli.py:36).
+          # G3 needs --init-data, and runtime.py:65-68 refuses it without a kernel
+          # build ("--init-data needs a kernel build to bind its new Data volume
+          # UUID"). cli.py:189 sets kernel_build='kernel' in steps, so this step must
+          # run the kernel pass even though the strict kernel is passed in: the pass
+          # is what binds the Data volume UUID. --kernel still decides which Mach-O
+          # payload.py:191 puts in the volume (cli.py:36).
+          #
+          # The seed itself needs the IPSW OS disk image (runtime.py:71-75).
           set -x
-          python3 "$CORE/unixnu" defconfig --os "$OS_PROFILE" -D .
-          ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL")
+          ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL"
+                --kernelcache "$KERNELCACHE" --skip-prelink)
           if [ "$INIT_DATA" = "true" ]; then
             ARGS+=(--init-data)
           fi
+          # runtime.py:108-118 reads the IPSW OS disk image (Data seed), the trust
+          # modules (StaticTrustCache, Cryptex1,SystemTrustCache) and the wifi/BT/
+          # AppSync payloads, so the IPSW members must be fetched first. "unixnu
+          # build" does not fetch them (only release's deps step does, cli.py:328).
+          python3 "$CORE/unixnu" ipsw --os "$OS_PROFILE" -D .
+          python3 "$CORE/unixnu" build kernel "${ARGS[@]}"
           python3 "$CORE/unixnu" build runtime "${ARGS[@]}"
           python3 "$CORE/unixnu" build payload "${ARGS[@]}"
 
