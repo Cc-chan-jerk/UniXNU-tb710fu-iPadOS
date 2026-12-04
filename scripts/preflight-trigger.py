@@ -69,9 +69,13 @@ chk('os_overrides 挂起 regression_policy',
 chk('board 未覆盖 regression_policy/extra_args',
     'regression_policy' not in d['kernel']['prelink'] and
     'extra_args' not in d['kernel']['prelink'])
-chk('payload size_mib 在 (1, 96] 内', 1 <= d['payload']['size_mib'] <= 96,
-    str(d['payload']['size_mib']))
-chk('ramdisk_max_bytes = 100663296 (96 MiB)',
+# size_mib 是未压缩 FAT 卷（payload.py:191 原样拷贝 kernel，DarwinBoot 不解压），
+# 必须容纳 strict kernel(91.8 MiB) + ADT/trust/addon/vroot/seed；ramdisk_max_bytes
+# 才是 vendor_boot 的 96 MiB 限制，它约束的是 uefi-chunks 压缩后的 ramdisk
+# (bootimg.py:131-133)。
+chk('payload size_mib 能容纳 91.8 MiB kernel', d['payload']['size_mib'] >= 92,
+    f"{d['payload']['size_mib']} MiB")
+chk('ramdisk_max_bytes = 100663296 (96 MiB 分区实测值)',
     d['bootimg']['image']['ramdisk_max_bytes'] == 100663296)
 chk('packed_data_ramdisk = true', d['payload']['adt'].get('packed_data_ramdisk') is True)
 chk('defconfig 存在', (ROOT / 'configs/tb710fu_ipados27_defconfig').is_file())

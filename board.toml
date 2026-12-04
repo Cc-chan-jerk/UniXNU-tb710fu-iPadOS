@@ -134,13 +134,21 @@ BUILDID_STRING = "tb710fu-ipados27-research"
 
 [payload]
 volume = "TB710FUESP"
-# Contract: vendor_boot ramdisk hard limit 96 MiB ([bootimg.image] ramdisk_max_bytes
-# = 100663296, checked on the compressed ramdisk in bootimg.py:131-133). This value
-# is the uncompressed payload FAT volume, which must hold kernel.macho (24.2 MiB),
-# the ADT sidecar, the trust cache, the GPU addon, the vroot policies and the Data
-# seed. 92 MiB leaves 4 MiB for FAT metadata and stays under the 96 MiB limit; when
-# the real file set does not fit, payload.py:281 reports the exact MiB needed.
-size_mib = 92
+# Two different sizes, do not confuse them:
+#   size_mib             = the UNCOMPRESSED payload FAT volume that must hold the
+#                          files as they are copied in (payload.py:191 copies
+#                          kernel.macho verbatim; DarwinBoot does not decompress a
+#                          kernel). The strict-prelink kernel is 91.8 MiB
+#                          (96,256,000 bytes, run #15), so the volume needs room
+#                          for it plus the ADT sidecar, trust cache, GPU addon,
+#                          vroot policies and the Data seed.
+#   ramdisk_max_bytes    = the limit on the ENCODED ramdisk, checked after the
+#                          uefi-chunks compression in bootimg.py:131-133. That is
+#                          the 96 MiB the vendor_boot partition measures.
+# Measured on this exact kernel (run #15, 96,256,000 bytes): gzip gives 26.9 MiB,
+# a 3.41x ratio. The whole 100 MiB volume therefore encodes to roughly 30 MiB,
+# well under the 96 MiB vendor_boot limit.
+size_mib = 100
 root_policies = "{tree}/build/sheng-source-storage/root-policies.bin"
 loader = "firmware"
 title = "Boot"
