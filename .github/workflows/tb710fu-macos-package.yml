@@ -136,6 +136,10 @@ jobs:
           # ships as an AEA archive that disk_image() decrypts).
           python3 "$CORE/unixnu" ipsw fetch KernelCache DeviceTree StaticTrustCache \
             "Cryptex1,SystemTrustCache" OS --os "$OS_PROFILE" -D .
+          # build needs a generated config: cli.py:116-120 / build-tb710fu-macos-prelink.sh:96
+          # run "unixnu defconfig NAME" first, otherwise cmd_build aborts with
+          # "no configuration" (run #8 step 8 root cause).
+          python3 "$CORE/unixnu" defconfig tb710fu_ipados27_defconfig -D . --os "$OS_PROFILE"
           python3 "$CORE/unixnu" build kernel "${ARGS[@]}"
           python3 "$CORE/unixnu" build runtime "${ARGS[@]}"
           python3 "$CORE/unixnu" build payload "${ARGS[@]}"
