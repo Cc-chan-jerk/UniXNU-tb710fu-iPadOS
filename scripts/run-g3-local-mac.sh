@@ -79,9 +79,13 @@ shasum -a 256 "$STRICT_KERNEL"   # expect 33c16fac35138e93cbb532e17b0f2cd0e3cb42
 
 # Step: Build runtime and payload (G3).
 cd "$DEVICE"
+# Empty NGPUADD2 base (stored as base64 because .gitignore excludes *.bin).
+python3 -c "import base64,sys;open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1]).read()))" \
+  "$DEVICE/package/empty-gpuaddon.b64" "$TMP/empty-gpuaddon.bin"
+python3 -c "import sys;b=open(sys.argv[1],'rb').read();assert b[:8]==b'NGPUADD2' and len(b)==24,(b[:8],len(b))" "$TMP/empty-gpuaddon.bin"
 ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL" \
       --kernelcache "$KERNELCACHE" --skip-prelink --init-data \
-      --gpu-addon "$DEVICE/package/empty-gpuaddon.bin")
+      --gpu-addon "$TMP/empty-gpuaddon.bin")
 
 python3 "$CORE/unixnu" ipsw fetch KernelCache DeviceTree StaticTrustCache \
   "Cryptex1,SystemTrustCache" OS --os "$OS_PROFILE" -D .

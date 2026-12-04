@@ -128,7 +128,12 @@ jobs:
           # Passing it skips build_plugin (:334, no AdrenoMetal/SM8550) and the
           # Adreno ABI check (cli.py:184). gpu_addon=false instead crashes
           # addon-add-dir.py with a literal 'None' path (G3 run #29).
-          ARGS+=(--gpu-addon "$PWD/package/empty-gpuaddon.bin")
+          # Stored as base64 because .gitignore excludes *.bin. Python decode
+          # avoids the macOS/GNU base64 flag differences entirely.
+          python3 -c "import base64,sys;open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1]).read()))" \
+            package/empty-gpuaddon.b64 "$RUNNER_TEMP/empty-gpuaddon.bin"
+          python3 -c "import sys;b=open(sys.argv[1],'rb').read();assert b[:8]==b'NGPUADD2' and len(b)==24,(b[:8],len(b))" "$RUNNER_TEMP/empty-gpuaddon.bin"
+          ARGS+=(--gpu-addon "$RUNNER_TEMP/empty-gpuaddon.bin")
           if [ "$INIT_DATA" = "true" ]; then
             ARGS+=(--init-data)
           fi
