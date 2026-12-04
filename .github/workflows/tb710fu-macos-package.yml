@@ -1,0 +1,129 @@
+name: TB710FU macOS package (payload + boot)
+
+# G3/G4 host-side build. Reuses the strict-prelink kernel from the prelink workflow
+# and produces payload.img + boot.img. Runs on macOS because the payload step needs
+# hdiutil (--skip-setup) and mtools, which the Linux builder and Windows lack.
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_run_id:
+        description: Run id of the strict-prelink workflow whose kernel.macho to use
+        type: string
+        required: true
+      init_data:
+        description: Generate a first-install Data seed
+        type: boolean
+        default: true
+      core_ref:
+        description: UniXNU core commit or branch
+        type: string
+        default: 137740473de6ce9026484f69eb3c5d1703cf77ee
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: tb710fu-macos-package-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 150
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      JOBS: 8
+      OS_PROFILE: 27
+    steps:
+      - name: Check out device sources
+        uses: actions/checkout@v4
+        with:
+          path: device
+          submodules: false
+
+      - name: Check out core sources
+        uses: actions/checkout@v4
+        with:
+          repository: UniXNU/UniXNU
+          ref: ${{ inputs.core_ref }}
+          path: UniXNU
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install macOS host tools
+        run: |
+          brew install flex bison m4 llvm lld mtools dtc ipsw
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
+          for t in hdiutil mformat mcopy sw_vers flex m4 llvm-objcopy llvm-nm llvm-size ld.lld dtc; do
+            command -v "$t" >/dev/null || { echo "missing host tool: $t" >&2; exit 1; }
+          done
+          hdiutil info >/dev/null && echo "hdiutil OK"
+
+      - name: Fetch kernelcache
+        run: |
+          gh release download prelink-inputs-24A446 \
+            --repo "${{ github.repository }}" \
+            --pattern kernelcache.decompressed \
+            --dir "$RUNNER_TEMP"
+          echo "KERNELCACHE=$RUNNER_TEMP/kernelcache.decompressed" >> "$GITHUB_ENV"
+          shasum -a 256 "$RUNNER_TEMP/kernelcache.decompressed"
+
+      - name: Download the strict-prelink kernel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.kernel_run_id }}
+        run: |
+          gh run download "$RUN_ID" --repo "${{ github.repository }}" \
+            --name tb710fu-macos-prelink --dir "$RUNNER_TEMP/prelink"
+          KM=$(find "$RUNNER_TEMP/prelink" -name kernel.macho -not -name '*.native-only' | head -1)
+          KJ=$(find "$RUNNER_TEMP/prelink" -name kernel.json -not -name '*.native-only' | head -1)
+          [ -n "$KM" ] || { echo "no kernel.macho in the artifact" >&2; exit 1; }
+          [ -n "$KJ" ] || { echo "no kernel.json in the artifact" >&2; exit 1; }
+          python3 device/scripts/check-strict-record.py "$KJ"
+          echo "STRICT_KERNEL=$KM" >> "$GITHUB_ENV"
+          shasum -a 256 "$KM"
+
+      - name: Package payload and boot images
+        working-directory: device
+        env:
+          CORE: ${{ github.workspace }}/UniXNU
+          GH_TOKEN: ${{ github.token }}
+          INIT_DATA: ${{ inputs.init_data }}
+        run: |
+          chmod +x scripts/package.sh
+          args=(--os "$OS_PROFILE" --kernel "$STRICT_KERNEL" --kernelcache "$KERNELCACHE" -j "$JOBS")
+          if [ "$INIT_DATA" = "true" ]; then
+            args+=(--init-data)
+          fi
+          args+=(--skip-prelink)
+          scripts/package.sh "${args[@]}"
+
+      - name: Report produced images
+        if: always()
+        run: |
+          OUT=UniXNU/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27
+          ls -l "$OUT/payload" "$OUT/boot" "$OUT/runtime" 2>/dev/null || true
+          for f in "$OUT/payload/payload.json" "$OUT/boot/boot.json"; do
+            [ -f "$f" ] && { echo "== $f =="; python3 -m json.tool "$f" | head -40; }
+          done
+
+      - name: Upload package artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tb710fu-macos-package
+          path: |
+            UniXNU/out/tb710fu/*/*/payload/payload.img
+            UniXNU/out/tb710fu/*/*/payload/payload.json
+            UniXNU/out/tb710fu/*/*/boot/boot.img
+            UniXNU/out/tb710fu/*/*/runtime/data.dbr
+            UniXNU/out/tb710fu/*/*/runtime/inputs.json
+            UniXNU/out/tb710fu/*/*/package.manifest.json
+            UniXNU/out/tb710fu/*/*/logs/*.log
+          if-no-files-found: warn
+          retention-days: 7
