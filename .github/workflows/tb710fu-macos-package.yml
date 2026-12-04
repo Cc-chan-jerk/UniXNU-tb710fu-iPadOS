@@ -126,11 +126,16 @@ jobs:
           if [ "$INIT_DATA" = "true" ]; then
             ARGS+=(--init-data)
           fi
-          # runtime.py:108-118 reads the IPSW OS disk image (Data seed), the trust
-          # modules (StaticTrustCache, Cryptex1,SystemTrustCache) and the wifi/BT/
-          # AppSync payloads, so the IPSW members must be fetched first. "unixnu
-          # build" does not fetch them (only release's deps step does, cli.py:328).
-          python3 "$CORE/unixnu" ipsw --os "$OS_PROFILE" -D .
+          # runtime.py:108-118 reads the IPSW OS disk image (source.disk_image('OS')),
+          # the trust modules (StaticTrustCache, Cryptex1,SystemTrustCache) and the
+          # wifi/BT/AppSync payloads. board.toml sets appsync=true,
+          # wifi_launchd_cache=true, bluetooth_tool and firmware_tools, so line :114
+          # always evaluates true and the OS disk image is mandatory.
+          # The board's own ipsw.fetch list holds only the small members, so name the
+          # big OS image explicitly (ipsw.member('OS') -> the Manifest OS entry, which
+          # ships as an AEA archive that disk_image() decrypts).
+          python3 "$CORE/unixnu" ipsw fetch KernelCache DeviceTree StaticTrustCache \
+            "Cryptex1,SystemTrustCache" OS --os "$OS_PROFILE" -D .
           python3 "$CORE/unixnu" build kernel "${ARGS[@]}"
           python3 "$CORE/unixnu" build runtime "${ARGS[@]}"
           python3 "$CORE/unixnu" build payload "${ARGS[@]}"
