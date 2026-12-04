@@ -1,4 +1,4 @@
-name: TB710FU macOS package (payload + boot)
+name: TB710FU macOS payload (G3)
 
 # G3/G4 host-side build. Reuses the strict-prelink kernel from the prelink workflow
 # and produces payload.img + boot.img. Runs on macOS because the payload step needs
@@ -56,13 +56,28 @@ jobs:
 
       - name: Install macOS host tools
         run: |
-          brew install flex bison m4 llvm lld mtools dtc ipsw
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
-          for t in hdiutil mformat mcopy sw_vers flex m4 llvm-objcopy llvm-nm llvm-size ld.lld dtc; do
-            command -v "$t" >/dev/null || { echo "missing host tool: $t" >&2; exit 1; }
+          # ipsw comes from blacktop's tap, not the default formulae
+          # (UniXNU-sheng/.github/workflows/package.yml:56).
+          brew install dtc llvm lld cmake mtools bison flex m4 blacktop/tap/ipsw
+          {
+            echo "$(brew --prefix llvm)/bin"
+            echo "$(brew --prefix lld)/bin"
+            echo "$(brew --prefix bison)/bin"
+          } >> "$GITHUB_PATH"
+          # Fail fast, naming the tool, before a long build (sheng package.yml:60-70).
+          ok=1
+          for t in xcodebuild make cmake dtc mformat mcopy ipsw sw_vers flex m4 hdiutil; do
+            command -v "$t" >/dev/null || { echo "missing tool: $t"; ok=0; }
           done
-          hdiutil info >/dev/null && echo "hdiutil OK"
+          for t in llvm-objcopy llvm-nm llvm-size ld.lld lld-link llvm-lib llvm-rc; do
+            [ -f "$(brew --prefix llvm)/bin/$t" ] \
+              || [ -f "$(brew --prefix lld)/bin/$t" ] \
+              || [ -f "/opt/homebrew/opt/llvm/bin/$t" ] \
+              || [ -f "/opt/homebrew/opt/lld/bin/$t" ] \
+              || { echo "missing tool: $t"; ok=0; }
+          done
+          [ "$ok" = 1 ] || exit 1
+          echo "host tools OK"
 
       - name: Fetch kernelcache
         run: |
@@ -88,27 +103,34 @@ jobs:
           echo "STRICT_KERNEL=$KM" >> "$GITHUB_ENV"
           shasum -a 256 "$KM"
 
-      - name: Package payload and boot images
+      - name: Build runtime and payload (G3)
         working-directory: device
         env:
           CORE: ${{ github.workspace }}/UniXNU
           GH_TOKEN: ${{ github.token }}
           INIT_DATA: ${{ inputs.init_data }}
         run: |
-          chmod +x scripts/package.sh
-          args=(--os "$OS_PROFILE" --kernel "$STRICT_KERNEL" --kernelcache "$KERNELCACHE" -j "$JOBS")
+          # G3 only. scripts/package.sh == "unixnu release", whose steps are
+          # (kernel, package, firmware, payload) plus bootimg+verify (cli.py:343).
+          # The firmware step needs a uefi-sheng checkout and bootimg calls
+          # need_uefi (cli.py:210); both belong to G4. payload.py never calls
+          # need_uefi, so the payload builds without a firmware volume.
+          # --kernel hands payload.py:137 the strict-prelink Mach-O (cli.py:36).
+          set -x
+          python3 "$CORE/unixnu" defconfig --os "$OS_PROFILE" -D .
+          ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL")
           if [ "$INIT_DATA" = "true" ]; then
-            args+=(--init-data)
+            ARGS+=(--init-data)
           fi
-          args+=(--skip-prelink)
-          scripts/package.sh "${args[@]}"
+          python3 "$CORE/unixnu" build runtime "${ARGS[@]}"
+          python3 "$CORE/unixnu" build payload "${ARGS[@]}"
 
       - name: Report produced images
         if: always()
         run: |
           OUT=UniXNU/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27
-          ls -l "$OUT/payload" "$OUT/boot" "$OUT/runtime" 2>/dev/null || true
-          for f in "$OUT/payload/payload.json" "$OUT/boot/boot.json"; do
+          ls -l "$OUT/payload" "$OUT/runtime" 2>/dev/null || true
+          for f in "$OUT/payload/payload.json"; do
             [ -f "$f" ] && { echo "== $f =="; python3 -m json.tool "$f" | head -40; }
           done
 
@@ -116,14 +138,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tb710fu-macos-package
+          name: tb710fu-macos-payload
           path: |
             UniXNU/out/tb710fu/*/*/payload/payload.img
             UniXNU/out/tb710fu/*/*/payload/payload.json
-            UniXNU/out/tb710fu/*/*/boot/boot.img
             UniXNU/out/tb710fu/*/*/runtime/data.dbr
             UniXNU/out/tb710fu/*/*/runtime/inputs.json
-            UniXNU/out/tb710fu/*/*/package.manifest.json
             UniXNU/out/tb710fu/*/*/logs/*.log
           if-no-files-found: warn
           retention-days: 7
