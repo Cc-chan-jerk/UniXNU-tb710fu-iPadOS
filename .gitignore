@@ -61,3 +61,7 @@ local.toml
 
 # token migration helper (reads credentials; never commit)
 /work-transfer/
+
+# downloaded GHA payloads
+/artifacts/2026-12-04-gpfei-run2/
+/artifacts/2026-12-04-gpfei-run2-strict/kernel.macho
