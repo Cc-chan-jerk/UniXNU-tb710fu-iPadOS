@@ -44,14 +44,10 @@ archives = [
   "build-tb710fu-bt.py",
 ]
 
-# AdrenoMetal's components.toml recipe declares dependencies = [Adreno740,
-# AdrenoPM4]. kernel.py:119-128 lets the board declare those as "embedded" in one
-# of its own archive commands instead of listing component: entries, and
-# build-tb710fu-a750.py:157,178-181,188 does compile drivers/Adreno740 and
-# kits/{ArmSmmu4K,AdrenoFirmware,AdrenoPM4} itself.
-# Inline table: a [kernel.embedded_components] header here would reopen [kernel]
-# and TOML forbids declaring the same table twice.
-embedded_components = { Adreno740 = "build-tb710fu-a750.py", AdrenoPM4 = "build-tb710fu-a750.py", ArmSmmu4K = "build-tb710fu-a750.py", AdrenoFirmware = "build-tb710fu-a750.py" }
+# No embedded_components: that map only serves dependencies of components in the
+# kernel archive plan, and iPadOS 27 selects no Adreno component (see [components]).
+# build-tb710fu-a750.py still compiles A750/Adreno740 itself from the framework
+# sources; it needs no component entry to do that.
 
 config_fragments = ["arch:configs/common.config", "os:configs/ipados.config"]
 patch_series = [
@@ -184,9 +180,12 @@ kernel_args = [
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
-# Explicit, not implied: runtime.py:85 defaults gpu_addon to true, and the addon
-# needs the AdrenoMetal bridge built from tree/drivers/AdrenoMetal (see [components]).
-gpu_addon = true
+# gpu_addon is a macOS key (docs/porting/macos.md:98: "builds the Metal plugin
+# for macOS"), and sheng sets it only in its macos-27.3 override
+# (UniXNU-sheng/board.toml:278). iPadOS 27 does not build the Metal plugin, so the
+# key stays absent; runtime.py:85 then falls back to False here because we set it
+# explicitly below rather than relying on the True default.
+gpu_addon = false
 data_gib = 64
 skip_setup = true
 trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache"]
@@ -234,12 +233,13 @@ source = "device:dts/tb710fu.dts"
 include_dirs = ["soc:dts"]
 
 [components]
-# Adreno740 + AdrenoMetal are required by [payload.runtime] gpu_addon: sheng's
-# iPadOS 27 list carries both (UniXNU-sheng/board.toml:118) and runtime.py:85
-# defaults gpu_addon to true. Without them the tree has no drivers/AdrenoMetal,
-# so build-adreno-metal-bridge.py's patch path does not exist and git apply
-# --cached fails with 128 (G3 run #11 diagnostic: "missing drivers/AdrenoMetal").
-include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
+# iPadOS 27 does NOT include AdrenoMetal/Adreno740: the Metal plugin is a macOS
+# addon (docs/porting/macos.md:98) and gpu_addon=false above. Including them here
+# would be actively harmful: Adreno740's components.toml dependencies pull
+# Sm8550Platform (kits/Sm8550Platform from UniXNU-sm8550-common, hardware
+# "Qualcomm SM8550"), which is the SM8550 drift the repo-role rule forbids.
+# TB710FU's own A750 kernel archive is built by build-tb710fu-a750.py.
+include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState"]
 
 [adt.product.string]
 model = "J820AP"
