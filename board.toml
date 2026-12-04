@@ -27,10 +27,12 @@ archives = [
   "build-libpthread-kernel.py",
   "component:RamBlock",
   "component:AppleKeyStoreState",
-  # AdrenoMetal (added to [components] for the GPU addon) declares
-  # dependencies = [Adreno740, AdrenoPM4] in UniXNU/components.toml:114, and
-  # kernel.py:161-163 requires every dependency to have a component entry here.
-  "component:Adreno740",
+  # NOT "component:Adreno740": that component pins SM8550 hardware and pulls
+  # Sm8550Platform (components.toml Adreno740 dependencies), which is the SM8550
+  # drift the user forbade. TB710FU compiles A750/Adreno740 itself inside
+  # scripts/build-tb710fu-a750.py (its docstring: 15 C++ TUs from ArmSmmu4K,
+  # AdrenoFirmware, AdrenoPM4 and Adreno740), so the board command owns that ABI.
+  # The dependencies are declared as embedded below instead.
   "build-tb710fu-cdc-log.py",
   "build-tb710fu-ipados-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
   "build-tb710fu-ipados-gop-display.py",
@@ -41,6 +43,16 @@ archives = [
   "build-tb710fu-wifi.py",
   "build-tb710fu-bt.py",
 ]
+
+# AdrenoMetal's components.toml recipe declares dependencies = [Adreno740,
+# AdrenoPM4]. kernel.py:119-128 lets the board declare those as "embedded" in one
+# of its own archive commands instead of listing component: entries, and
+# build-tb710fu-a750.py:157,178-181,188 does compile drivers/Adreno740 and
+# kits/{ArmSmmu4K,AdrenoFirmware,AdrenoPM4} itself.
+# Inline table: a [kernel.embedded_components] header here would reopen [kernel]
+# and TOML forbids declaring the same table twice.
+embedded_components = { Adreno740 = "build-tb710fu-a750.py", AdrenoPM4 = "build-tb710fu-a750.py", ArmSmmu4K = "build-tb710fu-a750.py", AdrenoFirmware = "build-tb710fu-a750.py" }
+
 config_fragments = ["arch:configs/common.config", "os:configs/ipados.config"]
 patch_series = [
   "arch:patches/xnu/series",
