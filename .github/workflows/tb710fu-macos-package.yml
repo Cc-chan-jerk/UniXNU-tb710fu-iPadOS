@@ -140,9 +140,11 @@ jobs:
           # run "unixnu defconfig NAME" first, otherwise cmd_build aborts with
           # "no configuration" (run #8 step 8 root cause).
           python3 "$CORE/unixnu" defconfig tb710fu_ipados27_defconfig -D . --os "$OS_PROFILE"
-          python3 "$CORE/unixnu" build kernel "${ARGS[@]}"
-          python3 "$CORE/unixnu" build runtime "${ARGS[@]}"
-          python3 "$CORE/unixnu" build payload "${ARGS[@]}"
+          # kernel+runtime+payload must be ONE invocation: cli.py:189 passes
+          # kernel_build='kernel' in steps to runtime.prepare, and runtime.py:65-68
+          # rejects --init-data without it (run #9 root cause: three separate
+          # invocations left 'kernel' out of the runtime step's steps).
+          python3 "$CORE/unixnu" build kernel runtime payload "${ARGS[@]}"
 
       - name: Report produced images
         if: always()
