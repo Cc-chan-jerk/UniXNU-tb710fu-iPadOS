@@ -1166,6 +1166,42 @@ exit=0
 ```
 
 ```text
+日期时间：2026-12-04 08:10 GMT+8
+阶段：G0（设备侧 PENDING）；**G2-H strict prelink PASS**
+预检输出摘要：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）
+  python3 scripts/preflight-trigger.py   → PASS（30 项）
+本轮目标：拿到 strict prelink 产物并进入 G3。
+实际命令与输出：
+  run #14 (47229273826, head cd2b2819)：XNU native OK 3371d1a2…、fileset reference OK 69d33a7f…、
+    strict prelink OK 99b9a0dc…，但脚本断言 `prelink_skipped` 失败 → 定位为脚本 bug。
+  根因：strict 记录来自 fileset_emit.py:763-776，含 candidate_written/format/allowed_missing，
+    不含 prelink_skipped / kernelcache_kexts_added（那两个只属 kernel.py:stage_native() :301-305）。
+  修复：scripts/build-tb710fu-macos-prelink.sh 断言改为 format==MH_FILESET + candidate_written=True
+    + prelink_skipped is not True；用真实产物双向验证（strict 接受、native-only 拒绝 MH_EXECUTE）。
+  run #15 (47231312809, head 7705d6c8)：**全部步骤 success**。
+    kernel.macho 96,256,000 bytes (91.8 MiB) sha256 b7ea5ef9cd72a11f1ac490af50d4edcf30978935198d41d8060b8049df3a3f0d
+    kernel.json  format=MH_FILESET candidate_written=True missing=2 sites stubbed=43 addresses/18 kexts
+    runtime_qualified=False loadable=False（emit_prelink.py:305 bring-up 预期值，非失败）
+  G3 关键发现：payload.py:191 原样拷贝 kernel（DarwinBoot 不解压），而 bootimg.py:131-133 的
+    ramdisk_max_bytes=100663296(96 MiB) 约束的是 uefi-chunks **压缩后**的 ramdisk。
+    实测该 kernel gzip 26.9 MiB（3.41x）→ 卷可以大于 96 MiB。
+    故 size_mib 92 → **100**（91.8 kernel + 8.2 MiB 给 ADT/trust/addon/vroot/seed），压缩后约 27 MiB < 96 MiB。
+    依据：vendor_boot.img 与 boot.img 实测均为 100663296 bytes（UniXNU-tb710fu/docs/evidence/dual-live-signed-44237938523.json:15-16）。
+成功/失败计数与停点：
+  预检 34/34；触发前核验 30/30；run#14 定位 1/1；断言修复双向验证 2/2；run#15 strict prelink PASS；
+  size_mib 语义修正 1/1。
+  停点：G3 尚未在构建机执行（需 payload/Data seed 实际构建）；G0 设备侧仍 PENDING。
+新增或修改的文件路径：
+  scripts/build-tb710fu-macos-prelink.sh（断言修复）、board.toml（size_mib 100 + 语义注释）、
+  scripts/preflight-trigger.py（size_mib 校验语义）、artifacts/2026-12-04-run14-strict/、artifacts/2026-12-04-run15-strict/、
+  报告 2026-12-03-0xad94128…（追加 run14/15 实证）、STATE.md。
+下一门禁：
+  G3：在构建机执行 payload 构建（size_mib=100），确认 payload.img 含 kernel/ADT/trust/Data seed 且 encoded ≤ 96 MiB；
+  G0 设备侧仍需 scripts/g0-device-prep.sh（check + backup）后才能进入 G4 刷机。
+```
+
+```text
 日期时间：2026-12-04 07:39 GMT+8
 阶段：G0（设备侧 PENDING）；G2-H strict prelink 已触发 macOS 构建
 预检输出摘要：
