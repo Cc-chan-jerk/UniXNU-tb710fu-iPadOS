@@ -146,6 +146,37 @@ jobs:
           # invocations left 'kernel' out of the runtime step's steps).
           python3 "$CORE/unixnu" build kernel runtime payload "${ARGS[@]}"
 
+      - name: Diagnose the AdrenoMetal bridge input
+        if: failure()
+        working-directory: device
+        env:
+          CORE: ${{ github.workspace }}/UniXNU
+        run: |
+          # alioth-bangbang0822.toml:53-54 records this failure class as a
+          # driver-branch/translator-pin mismatch and says a small diagnostic is
+          # what turns it into a measurement. build-adreno-metal-bridge.py takes
+          # ROOT='tree' and PATCHES under tree/drivers/AdrenoMetal, so print both.
+          TREE="$CORE/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27/tree"
+          echo "== bridge diag"
+          python3 -c "import json;print('translator pin', json.load(open('$CORE/scripts/data/gpu-metal-vulkan-inputs.json'))['translator']['commit'])"
+          ls -ld "$TREE/drivers/AdrenoMetal" 2>&1 || echo "missing drivers/AdrenoMetal in tree"
+          P="$TREE/drivers/AdrenoMetal/bridge/patches/0001-runtime-phase1-observation.patch"
+          if [ -f "$P" ]; then
+            python3 -c "import sys;b=open(sys.argv[1],'rb').read();print('patch bytes=%d CRLF=%d LF=%d' % (len(b), b.count(b'\r\n'), b.count(b'\n')))" "$P"
+          else
+            echo "patch not reachable: $P"
+          fi
+          S="$TREE/.cache/gpu-reference/metal2vulkan"
+          git -C "$S" rev-parse HEAD 2>&1 | sed 's/^/checkout /' || echo "no translator checkout at $S"
+          git -C "$S" rev-parse "HEAD:crates/metal2vulkan-runtime/src/counters.rs" 2>&1 | sed 's/^/counters.rs blob /' || true
+          git -C "$S" status --porcelain 2>&1 | head -5 | sed 's/^/dirty /' || true
+          # Reproduce the exact failing git call so git's own reason is printed.
+          export GIT_INDEX_FILE="$TREE/build/repro-index"
+          git -C "$S" read-tree HEAD 2>&1 | sed 's/^/read-tree: /'
+          git -C "$S" apply --cached "$P" 2>&1 | sed 's/^/apply --cached: /'
+          echo "apply --cached exit=$?"
+          rm -f "$GIT_INDEX_FILE"
+
       - name: Report produced images
         if: always()
         run: |
