@@ -36,6 +36,31 @@
 ## 预检记录
 
 ```text
+日期时间：2026-12-04 08:30 GMT+8
+阶段：G0（设备侧 PENDING）；G2-H PASS；G3 进行中（workflow 就绪，被账户计费阻断）
+预检输出摘要：verify-doc-contract PASS（34）；preflight-trigger PASS（30）
+本轮目标：推进 G3 payload 构建
+实际命令与输出：
+  G3 workflow wf id=440285143（.github/workflows/tb710fu-macos-package.yml）
+  run #1 47234166776 failure：Install macOS host tools → missing llvm-objcopy
+    根因：$GITHUB_PATH 只对后续 step 生效，同 step 内 command -v 看不到 keg-only llvm
+  run #2 47234745568 failure：Fetch kernelcache → "release not found"
+    根因：step 缺 GH_TOKEN（prelink workflow 在 job env 设了，我的没有）
+  run #3 47235913119 failure：Build runtime and payload → "--init-data needs a kernel build
+    to bind its new Data volume UUID"（runtime.py:65-68；cli.py:189 kernel_build='kernel' in steps）
+  run #4 47236429869 failure 0 steps：**账户计费**
+    annotation 原文：The job was not started because recent account payments have failed or
+    your spending limit needs to be increased. Please check the 'Billing & plans' section
+成功/失败计数与停点：
+  workflow 修正 3/3（llvm PATH、GH_TOKEN、kernel pass + ipsw 步骤）；
+  停点：**macOS runner 计费/额度阻断**，非代码问题；G0 设备侧仍未做。
+新增或修改的文件路径：
+  .github/workflows/tb710fu-macos-package.yml、scripts/check-strict-record.py、STATE.md
+下一门禁：
+  解决 GitHub 账户 Billing 后重触发 G3；G0 需在构建机执行 scripts/g0-device-prep.sh
+```
+
+```text
 时间：2026-12-03 09:40 GMT+8（修复第三次复核 4 个 P1 后）
 命令：python3 scripts/verify-doc-contract.py
 TB710FU iPadOS 27 执行契约预检
