@@ -58,3 +58,6 @@ local.toml
 
 # Downloaded GitHub Actions payloads
 /artifacts/2026-12-04-run15/
+
+# token migration helper (reads credentials; never commit)
+/work-transfer/
