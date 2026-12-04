@@ -168,6 +168,9 @@ kernel_args = [
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
+# Explicit, not implied: runtime.py:85 defaults gpu_addon to true, and the addon
+# needs the AdrenoMetal bridge built from tree/drivers/AdrenoMetal (see [components]).
+gpu_addon = true
 data_gib = 64
 skip_setup = true
 trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache"]
@@ -215,7 +218,12 @@ source = "device:dts/tb710fu.dts"
 include_dirs = ["soc:dts"]
 
 [components]
-include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState"]
+# Adreno740 + AdrenoMetal are required by [payload.runtime] gpu_addon: sheng's
+# iPadOS 27 list carries both (UniXNU-sheng/board.toml:118) and runtime.py:85
+# defaults gpu_addon to true. Without them the tree has no drivers/AdrenoMetal,
+# so build-adreno-metal-bridge.py's patch path does not exist and git apply
+# --cached fails with 128 (G3 run #11 diagnostic: "missing drivers/AdrenoMetal").
+include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState", "Adreno740", "AdrenoMetal"]
 
 [adt.product.string]
 model = "J820AP"
