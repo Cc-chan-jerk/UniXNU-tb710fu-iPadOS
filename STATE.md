@@ -36,6 +36,40 @@
 ## 预检记录
 
 ```text
+日期时间：2026-12-04 08:45 GMT+8
+阶段：G0（设备侧部分实测完成）；G2-H 在新账号上重建中
+预检输出摘要：
+  python3 scripts/verify-doc-contract.py → PASS（34 项，完整输出见上一条记录）
+本轮目标：切换到新 GitHub 账号恢复 macOS 构建；用 adb 只读补齐 G0 实测。
+实际命令与输出：
+  adb（D://Tool//Android//Sdk//platform-tools//adb.exe）只读实测，设备 HA29TPET：
+    ro.product.model=TB710FU；ro.build.display.id=…ZUXOS_1.5.04.495_ST_260728；
+    ro.soc.model=SM8650Q；MemTotal=7762528 kB（7.40 GiB → 8 GB SKU）；
+    /data=100180300 KB（95.53 GiB，128 GB SKU）；
+    /sys/devices/system/cpu/present=0-5（6 核）；全 6 核 Features 含 paca pacg bti；
+    ro.boot.slot_suffix=_a；verifiedbootstate=green；flash.locked=1；veritymode=enforcing；
+    vbmeta avb_version=1.2、device_state=locked、size=17280；
+    userdata→/dev/block/sdb14、metadata→sdb11、super→sdb8、persist→sdb4；
+    wm size=2000x3200、density=400。
+  GitHub 账号切换：
+    新 token login=jerk-gpf，scopes=repo,workflow；
+    新建私有仓 jerk-gpf/UniXNU-tb710fu-iPadOS（admin），本地 ff928a3..797ba1f 已推送；
+    误建的 fork（fork 自 UniXNU/UniXNU）已重命名为 UniXNU-core-fork-accidental；
+    kernelcache 迁移完成：80,035,840 bytes，sha256=38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a（与契约值一致），
+      上传到新仓 release prelink-inputs-24A446。
+    额度验证：CHECK_ONLY run #1 47239217831 conclusion=success（证明新账号可跑 macOS）；
+    完整 prelink run #2 47240305191 已触发。
+成功/失败计数与停点：
+  G0 adb 只读项 12/12 取得；账号切换 5/5；kernelcache 迁移 1/1（sha256 双向校验通过）。
+  停点：userdata 精确 LBA / GPT 全表 / 回滚索引实读 **adb 取不到**（sources.py:314-317 要求 root，
+    本机 shell uid 无 su）→ 必须 9008/EDL；G0 完整备份同样需要 9008。
+新增或修改的文件路径：
+  reports/2026-12-04-G0设备侧adb只读实测.md（新增）、.gitignore（ignore work-transfer/）、STATE.md。
+下一门禁：
+  run #2 出 kernel.macho 后接 G3；用户配合进 9008 后跑 scripts/tb.sh check + backup 完成 G0。
+```
+
+```text
 日期时间：2026-12-04 08:30 GMT+8
 阶段：G0（设备侧 PENDING）；G2-H PASS；G3 进行中（workflow 就绪，被账户计费阻断）
 预检输出摘要：verify-doc-contract PASS（34）；preflight-trigger PASS（30）
