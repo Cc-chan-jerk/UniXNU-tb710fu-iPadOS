@@ -180,12 +180,16 @@ kernel_args = [
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
-# gpu_addon is a macOS key (docs/porting/macos.md:98: "builds the Metal plugin
-# for macOS"), and sheng sets it only in its macos-27.3 override
-# (UniXNU-sheng/board.toml:278). iPadOS 27 does not build the Metal plugin, so the
-# key stays absent; runtime.py:85 then falls back to False here because we set it
-# explicitly below rather than relying on the True default.
-gpu_addon = false
+# The addon *container* (NGPUADD2) is the carrier for bluetooth/wifi/appsync
+# runtime payloads: build-boot-runtime.py accumulates those onto `addon` and
+# runtime.py:128-129 passes the result to payload.py. It is NOT the macOS Metal
+# driver (docs/porting/macos.md:98). Keep want_addon true and pass an empty base
+# via --gpu-addon (package/empty-gpuaddon.bin): that skips build_plugin
+# (build-boot-runtime.py:334, no AdrenoMetal/SM8550) and skips the Adreno ABI
+# check (cli.py:184), while giving addon-add-dir.py a legal base for the other
+# runtime dirs. gpu_addon=false instead passes literal 'None' and crashes
+# addon-add-dir.py (G3 run #29).
+gpu_addon = true
 data_gib = 64
 skip_setup = true
 trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache"]

@@ -80,7 +80,8 @@ shasum -a 256 "$STRICT_KERNEL"   # expect 33c16fac35138e93cbb532e17b0f2cd0e3cb42
 # Step: Build runtime and payload (G3).
 cd "$DEVICE"
 ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL" \
-      --kernelcache "$KERNELCACHE" --skip-prelink --init-data)
+      --kernelcache "$KERNELCACHE" --skip-prelink --init-data \
+      --gpu-addon "$DEVICE/package/empty-gpuaddon.bin")
 
 python3 "$CORE/unixnu" ipsw fetch KernelCache DeviceTree StaticTrustCache \
   "Cryptex1,SystemTrustCache" OS --os "$OS_PROFILE" -D .

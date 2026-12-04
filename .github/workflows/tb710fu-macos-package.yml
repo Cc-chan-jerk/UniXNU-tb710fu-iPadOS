@@ -123,6 +123,12 @@ jobs:
           set -x
           ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL"
                 --kernelcache "$KERNELCACHE" --skip-prelink)
+          # An empty NGPUADD2 base is the carrier bluetooth/wifi/appsync dirs are
+          # merged onto (build-boot-runtime.py:138 uses the same 24-byte format).
+          # Passing it skips build_plugin (:334, no AdrenoMetal/SM8550) and the
+          # Adreno ABI check (cli.py:184). gpu_addon=false instead crashes
+          # addon-add-dir.py with a literal 'None' path (G3 run #29).
+          ARGS+=(--gpu-addon "$PWD/package/empty-gpuaddon.bin")
           if [ "$INIT_DATA" = "true" ]; then
             ARGS+=(--init-data)
           fi
