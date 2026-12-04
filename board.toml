@@ -27,6 +27,10 @@ archives = [
   "build-libpthread-kernel.py",
   "component:RamBlock",
   "component:AppleKeyStoreState",
+  # AdrenoMetal (added to [components] for the GPU addon) declares
+  # dependencies = [Adreno740, AdrenoPM4] in UniXNU/components.toml:114, and
+  # kernel.py:161-163 requires every dependency to have a component entry here.
+  "component:Adreno740",
   "build-tb710fu-cdc-log.py",
   "build-tb710fu-ipados-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
   "build-tb710fu-ipados-gop-display.py",
