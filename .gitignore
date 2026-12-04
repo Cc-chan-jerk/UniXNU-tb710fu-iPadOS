@@ -55,3 +55,6 @@ local.toml
 # Downloaded GitHub Actions payloads (large binaries; keep only the evidence copies)
 /artifacts/gha-run-*/
 /artifacts/2026-12-04-run14/
+
+# Downloaded GitHub Actions payloads
+/artifacts/2026-12-04-run15/
