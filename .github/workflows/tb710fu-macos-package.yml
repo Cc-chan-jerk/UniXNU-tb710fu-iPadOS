@@ -35,6 +35,8 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       JOBS: 8
       OS_PROFILE: 27
+      # gh release download needs an authenticated token (tb710fu-macos-prelink.yml:29).
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check out device sources
         uses: actions/checkout@v4
