@@ -33,8 +33,10 @@ CORE="${CORE:-$BASE/UniXNU}"
 # board.toml:225 sets unique_chip_id="required"; payload.py:184 refuses to build
 # without the real device's 8-hex platform seed. Never guess this value.
 : "${UNIXNU_UNIQUE_CHIP_ID:?Set UNIXNU_UNIQUE_CHIP_ID to the 8-hex platform seed of this device}"
-if ! printf '%s' "$UNIXNU_UNIQUE_CHIP_ID" | grep -Eq '^[0-9a-fA-F]{8}$'; then
-  echo "UNIXNU_UNIQUE_CHIP_ID must be 8 hex digits" >&2
+# devicetree.py:314 accepts 0 < seed < 2^64: 1..16 hex digits, optional 0x.
+if ! printf '%s' "$UNIXNU_UNIQUE_CHIP_ID" | grep -Eiq '^(0x)?[0-9a-f]+$' \
+   || [ "${UNIXNU_UNIQUE_CHIP_ID#0x}" = "0" ]; then
+  echo "UNIXNU_UNIQUE_CHIP_ID must be a nonzero u64 hex seed" >&2
   exit 1
 fi
 export GH_TOKEN="$GITHUB_TOKEN"
