@@ -1681,7 +1681,11 @@ static bool readPolicyTable (const char *window, uint8_t *table, uint64_t tableB
   uint64_t lba = (gRootObjectBase + object->offset) / 4096, done = 0;
   while (done < tableBytes) {
     uint64_t left = tableBytes - done;
-    uint32_t blocks = static_cast<uint32_t> (left >= kDataMax ? kDataMax / 4096 : (left + 4095) / 4096);
+    // gScratch is 32 KiB and sits immediately below gRootObjects/gHost in .bss:
+    // a kDataMax-sized (64 KiB) read here overwrote gHost.lock and crashed the
+    // next IOLockUnlock. Never read more than the scratch buffer holds.
+    constexpr uint32_t kScratchBytes = sizeof (gScratch);
+    uint32_t blocks = static_cast<uint32_t> (left >= kScratchBytes ? kScratchBytes / 4096 : (left + 4095) / 4096);
     if (hostRead4k (0, lba, blocks, gScratch) != kIOReturnSuccess) return false;
     uint64_t take = left < blocks * 4096ULL ? left : blocks * 4096ULL;
     memcpy (table + done, gScratch, take);
