@@ -57,9 +57,9 @@ jobs:
 
       - name: Install macOS host tools
         run: |
-          brew install mtools zstd
+          brew install mtools zstd blacktop/tap/ipsw
           ok=1
-          for t in python3 mformat mcopy zstd hdiutil; do
+          for t in python3 mformat mcopy zstd hdiutil ipsw; do
             command -v "$t" >/dev/null || { echo "missing tool: $t"; ok=0; }
           done
           test -x /usr/bin/aea || { echo "missing /usr/bin/aea"; ok=0; }
