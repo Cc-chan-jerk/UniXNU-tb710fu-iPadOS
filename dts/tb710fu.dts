@@ -24,17 +24,18 @@
         status = "okay";
     };
 
-    // Low DDR bank: 2 GiB at 0x80000000.
-    memory@80000000 {
+    // ADT handoff requires exactly ONE memory node with a single reg range
+    // (UniXNU scripts/unixnu/devicetree.py:303). Physical RAM is 8 GiB in two
+    // NON-contiguous banks (repo/UniXNU-tb710fu/docs/MEMORY_MAP_8GB.md:10-13):
+    //   bank 0: 0x80000000  + 0x80000000  (2 GiB)
+    //   bank 1: 0x880000000 + 0x80000000  (6 GiB)
+    // DarwinBoot owns the contiguous 5 GiB run inside bank 1; that is the
+    // window ADT declares: dram-base=0x8C0000000, dram-size=0x140000000
+    // (MEMORY_MAP_8GB.md:12-13, proven by the 5 GiB sidecar at :187). This
+    // matches board.toml:221 owned_memory_size = 0x140000000.
+    memory@8c0000000 {
         device_type = "memory";
-        reg = <0 0x80000000 0 0x80000000>;
-    };
-
-    // High DDR bank: 6 GiB at 0x880000000.
-    // DarwinBoot owns the contiguous 5 GiB run 0x8C0000000 + 0x140000000.
-    memory@880000000 {
-        device_type = "memory";
-        reg = <0x8 0x80000000 0x1 0x80000000>;
+        reg = <0x8 0xC0000000 0x1 0x40000000>;
     };
 
     reserved-memory {
