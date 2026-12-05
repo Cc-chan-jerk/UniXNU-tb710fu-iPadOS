@@ -28,7 +28,7 @@ python3 scripts/verify-doc-contract.py
 | G0 | 只读检查、 PAC 六核核验、备份、本机 GPT 实测、子模块初始化；设备侧未完成时允许 G1 静态骨架、G2-H 设备无关编译（kernel native build、strict prelink、ABI 审计）与 G3-H 候选 payload/trust cache 构建，但 `[userdata]` 使用保守窗口、禁止生成最终 `data.dbr`、禁止 AVB 最终签名与分区写入 | PAC 六核通过；备份有 sha256 与芯片序列号；本机 userdata LBA 已记录并覆盖参考值；子模块 gitlink 已核对 |
 | G1 | 克隆/新建 board.toml、defconfig、patch series、ADT 差异清单 | `package.sh --check --os 27` 通过；`status --json` 与预期一致；ADT 含 sRGB、无刘海、无 CTRR、`vmm-present=1`、`kern.maxvnodes=82944` |
 | G2 | 内核 native build、strict prelink、ABI 审计 | kernel.macho 产出且 manifest 匹配；prelink regression 全绿；不靠 `--allow-missing` 放行新增缺口 |
-| G3 | Data seed、payload、runtime、trust cache | seed UUID/SHA 锁定并离线备份；`data_gib×2^30 + root 镜像 + 1 GiB 日志区 ≤ 本机 userdata 字节数`；payload ≤ 96 MiB |
+| G3 | Data seed、payload、runtime、trust cache | seed UUID/SHA 锁定并离线备份；`data_gib×2^30 + root 镜像 + 1 GiB 日志区 ≤ 本机 userdata 字节数`；**编码后 ramdisk ≤ 96 MiB**（`bootimg.py:131-133 ramdisk_max_bytes`）。未压缩 FAT 卷 `size_mib` 按 kernel 实际体积取值，本板 iPadOS strict kernel 91.8 MiB → `size_mib=112`；两者区分见 `reports/2026-12-05-payload-96MiB语义澄清.md` |
 | G4 | UEFI、boot/vendor_boot、AVB 签名、`flash --dry-run` | dry-run 全绿；写入目标仅当前槽；索引以 G0 实读为准且不抬高；`TB_WORK` 指向本目录 |
 | G5 | 9008 写入与阶段 1–6 bring-up | 每步有同轮串口/帧缓冲/镜像 SHA 证据；root 挂载、launchd 启动、Data 可写可保留 |
 | G6 | iPadOS 用户态验收 | SpringBoard/backboardd、主屏、AppSync 跨重启、多点触控、GPU 合成均有同轮实屏+串口证据 |
