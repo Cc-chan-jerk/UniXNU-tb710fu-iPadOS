@@ -186,6 +186,17 @@ jobs:
           # run "unixnu defconfig NAME" first, otherwise cmd_build aborts with
           # "no configuration" (run #8 step 8 root cause).
           python3 "$CORE/unixnu" defconfig tb710fu_ipados27_defconfig -D . --os "$OS_PROFILE"
+          # panic_screen=true (board.toml:168): patch-xnu-entry-probe.py:196
+          # compiles scripts/xnu-panic-screen.c, which needs Font.h defining
+          # GLYPH_FONT. With no --uefi, payload.py:205 passes UNIXNU_UEFI='' and
+          # the script falls back to <tree>/uefi-sheng/.../FrameBufferSerialPortLib.
+          # G3 checks out no Mu-Silicium tree, so stage the same-model caihong
+          # font (AOSP-derived, defines GLYPH_FONT) at that exact path.
+          TREE="$CORE/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27/tree"
+          FONT_DIR="$TREE/uefi-sheng/Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib"
+          mkdir -p "$FONT_DIR"
+          cp diagnostics/fbconsole/Font.h "$FONT_DIR/Font.h"
+          grep -q '#define GLYPH_FONT' "$FONT_DIR/Font.h" || { echo "Font.h lacks GLYPH_FONT" >&2; exit 1; }
           # kernel+runtime+payload must be ONE invocation: cli.py:189 passes
           # kernel_build='kernel' in steps to runtime.prepare, and runtime.py:65-68
           # rejects --init-data without it (run #9 root cause: three separate
