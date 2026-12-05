@@ -156,6 +156,15 @@ jobs:
           # blob:none sparse checkout keeps it small. Run it once without --check.
           bash drivers/Ath12kWifi/tools/fetch-sources.sh
           python3 drivers/Ath12kWifi/tools/fetch-sources.py --check
+          # firmware_tools (board.toml:203) stage Video and Keyboard firmware
+          # from .cache/firmware, which is gitignored and empty on a fresh
+          # runner (G3 run #32: ".../vpu30_4v.mbn is missing"). With no SOURCE,
+          # extract-files.py uses the pinned @fetch mirror in
+          # proprietary-files.txt and verifies each SHA-256.
+          python3 scripts/extract-files.py --section Video
+          python3 scripts/extract-files.py --section Keyboard
+          python3 scripts/extract-files.py --check --section Video
+          python3 scripts/extract-files.py --check --section Keyboard
           # build needs a generated config: cli.py:116-120 / build-tb710fu-macos-prelink.sh:96
           # run "unixnu defconfig NAME" first, otherwise cmd_build aborts with
           # "no configuration" (run #8 step 8 root cause).

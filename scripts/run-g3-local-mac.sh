@@ -92,6 +92,11 @@ python3 "$CORE/unixnu" ipsw fetch KernelCache DeviceTree StaticTrustCache \
 # build-wifi-userspace needs the locked Ath12k sources under deps/ (gitignored).
 bash drivers/Ath12kWifi/tools/fetch-sources.sh
 python3 drivers/Ath12kWifi/tools/fetch-sources.py --check
+# firmware_tools stage Video and Keyboard firmware from .cache/firmware.
+python3 scripts/extract-files.py --section Video
+python3 scripts/extract-files.py --section Keyboard
+python3 scripts/extract-files.py --check --section Video
+python3 scripts/extract-files.py --check --section Keyboard
 python3 "$CORE/unixnu" defconfig tb710fu_ipados27_defconfig -D . --os "$OS_PROFILE"
 python3 "$CORE/unixnu" build kernel runtime payload "${ARGS[@]}"
 
