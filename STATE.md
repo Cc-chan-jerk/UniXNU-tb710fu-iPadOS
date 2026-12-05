@@ -1335,15 +1335,37 @@ exit=0
 ```
 
 ```text
-日期时间：
-阶段：
-预检输出摘要（贴完整命令与结果）：
-本轮目标：
+日期时间：2026-12-05 10:05 GMT+8
+阶段：G0（设备侧 PENDING）；G3-H 候选 payload 构建（run #38 SUCCESS）
+预检输出摘要（完整命令与结果）：
+  python3 scripts/verify-doc-contract.py → PASS（34 项）。
+  末尾 4 行原文：
+    OK  参考仓库干净：UniXNU-tb710fu
+    OK  参考仓库干净：UniXNU-zorn
+    OK  参考仓库干净：tb710fu-hyperos
+    OK  参考仓库干净：tb710fu-macos
+  结果：PASS（34 项）。允许在当前阶段 G0 内工作。
+本轮目标：澄清 payload 96 MiB 约束语义（契约字面 vs 同型号仓/复核报告证据），按 AGENTS.md §4 走正式流程，不改硬上限。
 实际命令：
+  只读 grep：docs/EXECUTION_CONTRACT.md:31/67；reports/2026-12-03-0xad94128...md:89-94；
+    repo/UniXNU-tb710fu/board.toml:121、docs/ADT_STATUS.md:78/97；
+    repo/UniXNU/scripts/unixnu/payload.py:278-282、bootimg.py:131-133；
+    sha256sum docs/EXECUTION_CONTRACT.md。
+  写：reports/2026-12-05-payload-96MiB语义澄清.md（新建）；docs/EXECUTION_CONTRACT.md:31（措辞澄清）；
+    docs/CONTRACT-CORE-SHA256SUMS（EXECUTION_CONTRACT.md 行哈希 fcac962b→a61003e4）。
 实际输出/文件行号：
+  同型号仓 size_mib=86（board.toml:121）、payload 33 MiB（ADT_STATUS.md:78）、boot.img ramdisk 96 MiB（:97）；
+  本板 iPadOS strict kernel 96,256,000 B（board.toml:153-154）、run#37 content=108 MiB、
+  run#38 payload.img 117,440,512 B（112 MiB），压缩后 112/3.41≈32.8 MiB < 96 MiB。
 成功/失败计数与停点：
+  契约澄清流程 3/3（复核报告→契约措辞→哈希重算）；预检 PASS 34/34。
+  停点：G0 设备侧仍 PENDING；全部阶段 PENDING；未做 AVB 签名/dry-run/写设备。
 新增或修改的文件路径：
+  reports/2026-12-05-payload-96MiB语义澄清.md（新建）；docs/EXECUTION_CONTRACT.md:31；
+  docs/CONTRACT-CORE-SHA256SUMS；STATE.md（本记录）。
 下一门禁：
+  提交上述 4 文件；G4 设备无关部分（下载 run#38 产物到构建机 + bootimg 组装，不含 AVB 最终签名）；
+  AVB 最终签名与 flash --dry-run 须 G0 完成 + 用户对该次写入计划的明确授权。
 ```
 
 ## 已锁定但尚未执行的约束
