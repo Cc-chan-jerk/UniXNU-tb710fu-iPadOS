@@ -18,6 +18,11 @@ on:
         description: UniXNU core commit or branch
         type: string
         default: 137740473de6ce9026484f69eb3c5d1703cf77ee
+      unique_chip_id:
+        description: 8-hex-digit platform seed of THIS device (board.toml:225 unique_chip_id=required). Never guess; measure on the real device.
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -111,7 +116,16 @@ jobs:
           CORE: ${{ github.workspace }}/UniXNU
           GH_TOKEN: ${{ github.token }}
           INIT_DATA: ${{ inputs.init_data }}
+          # payload.py:184 requires this when board.toml has unique_chip_id="required".
+          # It is the platform seed of THIS device, never a guessed value.
+          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id }}
         run: |
+          # Fail fast before a 14-minute build: payload.py:184 needs the real
+          # device seed (board.toml:225 unique_chip_id="required"). Never guess.
+          if ! [[ "$UNIXNU_UNIQUE_CHIP_ID" =~ ^[0-9a-fA-F]{8}$ ]]; then
+            echo "Pass unique_chip_id: the 8-hex platform seed of this device" >&2
+            exit 1
+          fi
           # G3 needs --init-data, and runtime.py:65-68 refuses it without a kernel
           # build ("--init-data needs a kernel build to bind its new Data volume
           # UUID"). cli.py:189 sets kernel_build='kernel' in steps, so this step must

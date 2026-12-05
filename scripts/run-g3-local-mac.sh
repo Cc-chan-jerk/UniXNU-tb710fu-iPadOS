@@ -30,6 +30,13 @@ BASE="$(cd "$DEVICE/.." && pwd)"
 CORE="${CORE:-$BASE/UniXNU}"
 
 : "${GITHUB_TOKEN:?Set GITHUB_TOKEN in the environment; never store it in a file}"
+# board.toml:225 sets unique_chip_id="required"; payload.py:184 refuses to build
+# without the real device's 8-hex platform seed. Never guess this value.
+: "${UNIXNU_UNIQUE_CHIP_ID:?Set UNIXNU_UNIQUE_CHIP_ID to the 8-hex platform seed of this device}"
+if ! printf '%s' "$UNIXNU_UNIQUE_CHIP_ID" | grep -Eq '^[0-9a-fA-F]{8}$'; then
+  echo "UNIXNU_UNIQUE_CHIP_ID must be 8 hex digits" >&2
+  exit 1
+fi
 export GH_TOKEN="$GITHUB_TOKEN"
 
 OS_PROFILE=27
@@ -80,9 +87,14 @@ shasum -a 256 "$STRICT_KERNEL"   # expect 33c16fac35138e93cbb532e17b0f2cd0e3cb42
 # Step: Build runtime and payload (G3).
 cd "$DEVICE"
 # Empty NGPUADD2 base (stored as base64 because .gitignore excludes *.bin).
-python3 -c "import base64,sys;open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1]).read()))" \
-  "$DEVICE/package/empty-gpuaddon.b64" "$TMP/empty-gpuaddon.bin"
-python3 -c "import sys;b=open(sys.argv[1],'rb').read();assert b[:8]==b'NGPUADD2' and len(b)==24,(b[:8],len(b))" "$TMP/empty-gpuaddon.bin"
+python3 - <<PY
+import base64
+src = "$DEVICE/package/empty-gpuaddon.b64"
+dst = "$TMP/empty-gpuaddon.bin"
+data = base64.b64decode(open(src).read())
+assert data[:8] == b'NGPUADD2' and len(data) == 24, (data[:8], len(data))
+open(dst, 'wb').write(data)
+PY
 ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL" \
       --kernelcache "$KERNELCACHE" --skip-prelink --init-data \
       --gpu-addon "$TMP/empty-gpuaddon.bin")
@@ -104,4 +116,4 @@ OUT="$CORE/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27"
 echo "== payload: $OUT/payload/payload.img"
 ls -l "$OUT/payload/payload.img" "$OUT/payload/payload.json"
 trap - ERR
-echo "== DONE. Keep $TMP until you have copied the payload; then rm -rf $TMP"
+echo "== DONE. Temporary directory: $TMP (remove it after copying the payload)"
