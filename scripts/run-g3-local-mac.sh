@@ -89,6 +89,9 @@ ARGS=(--os "$OS_PROFILE" -D . -j "$JOBS" --kernel "$STRICT_KERNEL" \
 
 python3 "$CORE/unixnu" ipsw fetch KernelCache DeviceTree StaticTrustCache \
   "Cryptex1,SystemTrustCache" OS --os "$OS_PROFILE" -D .
+# build-wifi-userspace needs the locked Ath12k sources under deps/ (gitignored).
+bash drivers/Ath12kWifi/tools/fetch-sources.sh
+python3 drivers/Ath12kWifi/tools/fetch-sources.py --check
 python3 "$CORE/unixnu" defconfig tb710fu_ipados27_defconfig -D . --os "$OS_PROFILE"
 python3 "$CORE/unixnu" build kernel runtime payload "${ARGS[@]}"
 

@@ -147,6 +147,15 @@ jobs:
           # ships as an AEA archive that disk_image() decrypts).
           python3 "$CORE/unixnu" ipsw fetch KernelCache DeviceTree StaticTrustCache \
             "Cryptex1,SystemTrustCache" OS --os "$OS_PROFILE" -D .
+          # build-wifi-userspace.py -> build-supplicant.py -> prepare-supplicant.py
+          # calls fetch-sources.py --check, which needs the three locked sources
+          # (linux v7.0.14, freebsd releng/15.1, wpa_supplicant 2.12) under
+          # drivers/Ath12kWifi/deps. They are gitignored and absent on a fresh
+          # runner (G3 run #30: "missing source: .../deps/linux"). The same-model
+          # repo's macos-kernel.yml:236 uses fetch-sources.sh to prepare them;
+          # blob:none sparse checkout keeps it small. Run it once without --check.
+          bash drivers/Ath12kWifi/tools/fetch-sources.sh
+          python3 drivers/Ath12kWifi/tools/fetch-sources.py --check
           # build needs a generated config: cli.py:116-120 / build-tb710fu-macos-prelink.sh:96
           # run "unixnu defconfig NAME" first, otherwise cmd_build aborts with
           # "no configuration" (run #8 step 8 root cause).
