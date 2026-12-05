@@ -158,9 +158,12 @@ volume = "TB710FUESP"
 #                          uefi-chunks compression in bootimg.py:131-133. That is
 #                          the 96 MiB the vendor_boot partition measures.
 # Measured on this exact kernel (run #15, 96,256,000 bytes): gzip gives 26.9 MiB,
-# a 3.41x ratio. The whole 100 MiB volume therefore encodes to roughly 30 MiB,
+# a 3.41x ratio. A 112 MiB volume therefore encodes to roughly 34 MiB,
 # well under the 96 MiB vendor_boot limit.
-size_mib = 100
+# Run #37 measured the staged payload files at 108 MiB (kernel 91.8 + ADT,
+# trust, GPU addon, vroot policies, Data seed and the extra firmware/addon
+# dirs), so 100 MiB was too small; raise to 112 with headroom.
+size_mib = 112
 root_policies = "{tree}/build/sheng-source-storage/root-policies.bin"
 loader = "firmware"
 title = "Boot"
