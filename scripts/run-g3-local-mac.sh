@@ -112,6 +112,13 @@ python3 scripts/extract-files.py --section Keyboard
 python3 scripts/extract-files.py --check --section Video
 python3 scripts/extract-files.py --check --section Keyboard
 python3 "$CORE/unixnu" defconfig tb710fu_ipados27_defconfig -D . --os "$OS_PROFILE"
+# panic_screen needs Font.h (GLYPH_FONT) at the path patch-xnu-entry-probe.py:196
+# falls back to when no --uefi is given. Stage the same-model caihong font there.
+TREE="$CORE/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27/tree"
+FONT_DIR="$TREE/uefi-sheng/Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib"
+mkdir -p "$FONT_DIR"
+cp "$DEVICE/diagnostics/fbconsole/Font.h" "$FONT_DIR/Font.h"
+grep -q '#define GLYPH_FONT' "$FONT_DIR/Font.h" || { echo "Font.h lacks GLYPH_FONT" >&2; exit 1; }
 python3 "$CORE/unixnu" build kernel runtime payload "${ARGS[@]}"
 
 OUT="$CORE/out/tb710fu/ipados-27.0.1-24A446/tb710fu_ipados27"
