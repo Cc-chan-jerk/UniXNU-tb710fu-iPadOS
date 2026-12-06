@@ -1,0 +1,13 @@
+--- a/osfmk/arm64/sleh.c
++++ b/osfmk/arm64/sleh.c
+@@ -903,6 +903,10 @@
+ 		 * accurate error details
+ 		 */
+ 
++		/* TB710FU bring-up diagnostic: the platform handler hides the fault registers. */
++		panic("TB710FU plat: esr=%lx ec=%lx iss=%lx far=%lx pc=%lx lr=%lx sp=%lx\n",
++		    (uint64_t)esr, (uint64_t)ESR_EC(esr), (uint64_t)ESR_ISS(esr), (uint64_t)far,
++		    get_saved_state_pc(state), get_saved_state_lr(state), get_saved_state_sp(state));
+ 		arm64_platform_error(state, esr, far, PLAT_ERR_SRC_SYNC);
+ #if CONFIG_SPTM
+ 		if (__improbable(did_initiate_panic_lockdown)) {
