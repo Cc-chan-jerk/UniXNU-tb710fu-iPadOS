@@ -62,6 +62,10 @@ patch_series = [
 # The 24A446 regression policy is written against 44 roots (31 profile roots
 # plus the USB device/host stacks). Arrays replace inherited arrays, so the
 # complete set must be stated here. See UniXNU/docs/devices/vermeer-qusno1.md:77.
+# v15diag: a synchronous external abort at far=0xfffffff0078385e0 lands in the
+# __PRELINK_TEXT hole of the trimmed com.apple.driver.AppleThunderboltNHI
+# (__TEXT+0x37400). Keep the Thunderbolt stack so the referenced text survives
+# instead of being replaced by 24-byte stubs.
 roots = [
   "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib",
   "com.apple.driver.AppleARMPlatform",
@@ -72,6 +76,7 @@ roots = [
   "com.apple.driver.AppleM2ScalerCSCDriver",
   "com.apple.driver.AppleMobileFileIntegrity",
   "com.apple.driver.ApplePMGR",
+  "com.apple.driver.AppleThunderboltNHI",
   "com.apple.driver.IODARTFamily",
   "com.apple.filesystems.apfs",
   "com.apple.iokit.CoreAnalyticsFamily",
@@ -86,6 +91,7 @@ roots = [
   "com.apple.iokit.IOSlowAdaptiveClockingFamily",
   "com.apple.iokit.IOStorageFamily",
   "com.apple.iokit.IOSurface",
+  "com.apple.iokit.IOThunderboltFamily",
   "com.apple.kec.Libm",
   "com.apple.kec.corecrypto",
   "com.apple.kext.AppleMatch",
