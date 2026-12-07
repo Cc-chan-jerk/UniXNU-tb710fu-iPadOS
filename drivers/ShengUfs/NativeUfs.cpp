@@ -1420,6 +1420,51 @@ extern "C" int native_ufs_part_find (const char *name, uint32_t *lun, uint64_t *
   return found;
 }
 
+// ---- Boot-partition write window (CDC flash) -----------------------------------------------------------------------
+// The only non-LUN-0 write path. The GPT name is matched on the boot LUN first;
+// only vendor_boot_a and vbmeta_a are accepted, so the CDC verb cannot reach a
+// data, super, or bootloader partition by naming it. The range is checked again
+// in hostWrite4k. FUA is set on every block so a completed flash is on the medium.
+extern "C" int native_ufs_flash_open (const char *name, uint32_t *lun, uint64_t *first, uint64_t *blocks)
+{
+  if (!gHost.ready || !name || gPartOpen) return 0;
+  if (strcmp (name, "vendor_boot_a") != 0 && strcmp (name, "vbmeta_a") != 0) return 0;
+  uint32_t foundLun = 0;
+  uint64_t foundFirst = 0, foundBlocks = 0;
+  if (!native_ufs_part_find (name, &foundLun, &foundFirst, &foundBlocks)) return 0;
+  if (foundLun != 4) return 0;
+  if (!hostPartOpen (static_cast<uint8_t> (foundLun), foundFirst, foundBlocks)) return 0;
+  if (lun) *lun = foundLun;
+  if (first) *first = foundFirst;
+  if (blocks) *blocks = foundBlocks;
+  return 1;
+}
+
+extern "C" int native_ufs_flash_write (uint32_t lun, uint64_t lba, uint32_t blocks, const void *src)
+{
+  if (!gPartOpen || !src || !blocks || !hostInPartWindow (static_cast<uint8_t> (lun), lba, blocks)) return 0;
+  while (blocks) {
+    uint32_t chunk = blocks > kDataMax / 4096 ? static_cast<uint32_t> (kDataMax / 4096) : blocks;
+    if (hostWrite4k (static_cast<uint8_t> (lun), lba, chunk, src, true) != kIOReturnSuccess) return 0;
+    src = static_cast<const uint8_t *> (src) + chunk * 4096ULL;
+    lba += chunk;
+    blocks -= chunk;
+  }
+  return 1;
+}
+
+extern "C" int native_ufs_flash_sync (void)
+{
+  return gPartOpen && hostSyncCacheLun (gPartLun) == kIOReturnSuccess;
+}
+
+extern "C" void native_ufs_flash_close (void)
+{
+  gPartOpen = false;
+  gPartLun = 0xff;
+  gPartFirst = gPartBlocks = 0;
+}
+
 // Reads `blocks` 4096-byte blocks from lba of the LUN (absolute, as native_ufs_part_find returned them).
 extern "C" int native_ufs_part_read (uint32_t lun, uint64_t lba, uint32_t blocks, void *dst)
 {
