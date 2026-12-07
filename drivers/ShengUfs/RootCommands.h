@@ -256,10 +256,13 @@ static IOReturn hostRead4k (uint8_t lun, uint64_t lba, uint32_t blocks, void *ds
   return status;
 }
 
-// ---- Persistent store and log windows ------------------------------------------------------------------------------
-// The only place this driver writes. At most two windows of 4096-byte LBAs on LUN 0 (the Data store and the diagnostic log),
-// each opened once by its integration after it has proved that the window lies inside the userdata partition and clear of the
-// root image; every write is checked against them again here, so nothing outside them can be written even if a caller is wrong.
+// ---- Persistent store, diagnostic log and boot-partition windows ----------------------------------------------------
+// Three explicitly opened windows of 4096-byte LBAs. The store and log live on
+// LUN 0 (userdata); each integration proves its window lies inside the userdata
+// partition and clear of the root image. The boot-partition window lives on the
+// boot LUN and is opened only for the GPT entries vendor_boot_a and vbmeta_a.
+// hostWrite4k re-checks every write against the window it belongs to, so nothing
+// outside them can be written even if a caller is wrong.
 static bool gStoreOpen = false, gLogOpen = false;
 static uint64_t gStoreFirst = 0, gStoreBlocks = 0, gLogFirst = 0, gLogBlocks = 0;
 
@@ -289,6 +292,30 @@ static bool hostStoreOpen (uint64_t first, uint64_t blocks)
   return true;
 }
 
+// The boot LUN's vendor_boot_a/vbmeta_a: a third, explicitly opened write window.
+// The CDC flash verb opens it only after matching the GPT entry by name, so a
+// stale or malformed request cannot write another partition. LUN 4 is the boot
+// LUN on this board; everything else keeps using the LUN 0 store/log windows.
+static bool gPartOpen = false;
+static uint8_t gPartLun = 0xff;
+static uint64_t gPartFirst = 0, gPartBlocks = 0;
+
+static bool hostPartOpen (uint8_t lun, uint64_t first, uint64_t blocks)
+{
+  if (gPartOpen || !blocks || lun > 5 || first > 0xffffffffULL || blocks > 0xffffffffULL - first) return false;
+  gPartLun = lun;
+  gPartFirst = first;
+  gPartBlocks = blocks;
+  gPartOpen = true;
+  return true;
+}
+
+static bool hostInPartWindow (uint8_t lun, uint64_t lba, uint32_t blocks)
+{
+  return gPartOpen && lun == gPartLun && lba >= gPartFirst && lba - gPartFirst < gPartBlocks &&
+         blocks <= gPartBlocks - (lba - gPartFirst);
+}
+
 // Set once by the panic path (native_ufs_log_panic): the CPUs that still run may hold the host lock forever, so it is tried for 200 ms
 // and the command is then issued without it. Commands only poll (TransferPoll.h), so they also run with interrupts masked.
 static bool gHostPanic = false;
@@ -311,10 +338,16 @@ static void hostUnlock (bool held)
   if (held) IOLockUnlock (gHost.lock);
 }
 
-// WRITE(10) of `blocks` 4096-byte blocks from src to lba on LUN 0; the range must lie inside one open window.
+// WRITE(10) of `blocks` 4096-byte blocks from src to lba on `lun`. LUN 0 is
+// restricted to the open store/log windows; any other LUN must lie inside the
+// boot-partition window opened by hostPartOpen(). The range is re-checked here
+// so a caller cannot write outside the window it was given.
 static IOReturn hostWrite4k (uint8_t lun, uint64_t lba, uint32_t blocks, const void *src, bool fua = false)
 {
-  if (!gHost.ready || !src || !blocks || blocks > kDataMax / 4096 || lun != 0 || !hostInWindow (lba, blocks)) {
+  if (!gHost.ready || !src || !blocks || blocks > kDataMax / 4096) return kIOReturnBadArgument;
+  if (lun == 0) {
+    if (!hostInWindow (lba, blocks)) return kIOReturnBadArgument;
+  } else if (!hostInPartWindow (lun, lba, blocks)) {
     return kIOReturnBadArgument;
   }
   const bool held = hostLock ();
@@ -323,20 +356,26 @@ static IOReturn hostWrite4k (uint8_t lun, uint64_t lba, uint32_t blocks, const v
   uint8_t cdb[10] = { 0x2a, uint8_t (fua ? 0x08 : 0), uint8_t (lba >> 24), uint8_t (lba >> 16), uint8_t (lba >> 8), uint8_t (lba),
                       0, uint8_t (blocks >> 8), uint8_t (blocks), 0 };
   uint32_t scsi = 0;
-  IOReturn status = hostScsiDir (0, cdb, 10, 1, blocks * 4096U, 2000000, &scsi);
+  IOReturn status = hostScsiDir (lun, cdb, 10, 1, blocks * 4096U, 2000000, &scsi);
   hostUnlock (held);
   return status;
 }
 
-// SYNCHRONIZE CACHE(10) for the whole LUN: everything written so far is on the medium when this returns.
-static IOReturn hostSyncCache (void)
+// SYNCHRONIZE CACHE(10) for one LUN: everything written so far is on the medium when this returns.
+static IOReturn hostSyncCacheLun (uint8_t lun)
 {
-  if (!gHost.ready || (!gStoreOpen && !gLogOpen)) return kIOReturnNotReady;
+  if (!gHost.ready) return kIOReturnNotReady;
   const bool held = hostLock ();
   uint8_t cdb[10] = { 0x35 };
   uint32_t scsi = 0;
-  IOReturn status = hostScsiDir (0, cdb, 10, 0, 0, 10000000, &scsi);
+  IOReturn status = hostScsiDir (lun, cdb, 10, 0, 0, 10000000, &scsi);
   hostUnlock (held);
   return status;
+}
+
+static IOReturn hostSyncCache (void)
+{
+  if (!gStoreOpen && !gLogOpen) return kIOReturnNotReady;
+  return hostSyncCacheLun (0);
 }
 
