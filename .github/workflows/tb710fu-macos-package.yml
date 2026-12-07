@@ -89,7 +89,7 @@ jobs:
       - name: Fetch kernelcache
         run: |
           gh release download prelink-inputs-24A446 \
-            --repo "${{ github.repository }}" \
+            --repo jerk-gpf/UniXNU-tb710fu-iPadOS \
             --pattern kernelcache.decompressed \
             --dir "$RUNNER_TEMP"
           echo "KERNELCACHE=$RUNNER_TEMP/kernelcache.decompressed" >> "$GITHUB_ENV"
