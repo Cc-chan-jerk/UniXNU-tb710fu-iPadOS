@@ -19,3 +19,4 @@
 0008-tb710fu-prelink-overlap-no-hint.patch
 0009-tb710fu-smp-secondary-reset-vector.patch
 0014-tb710fu-panic-cdc-persist.patch
+switch-dyld-shared-region-lazy-cow.patch
