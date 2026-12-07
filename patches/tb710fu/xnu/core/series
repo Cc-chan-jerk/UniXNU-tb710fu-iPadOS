@@ -21,3 +21,4 @@
 0014-tb710fu-panic-cdc-persist.patch
 # TB710FU bring-up diagnostic: print ESR/FAR/PC/LR/SP on a platform error
 0016-tb710fu-platform-error-diagnostic.patch
+switch-dyld-shared-region-lazy-cow.patch
