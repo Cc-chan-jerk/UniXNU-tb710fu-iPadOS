@@ -53,6 +53,22 @@ extern int tb710fu_shell_cat(const char *path)
     __attribute__((weak_import));
 extern int tb710fu_shell_stat(const char *path)
     __attribute__((weak_import));
+/* ShengUfs raw block access for the two recovery verbs below. Weak for the
+ * same reason as the shell verbs: a kernel without that driver still links and
+ * answers "unavailable" instead of dropping the console. */
+extern int native_ufs_part_read(uint32_t lun, uint64_t lba, uint32_t blocks, void *dst)
+    __attribute__((weak_import));
+extern int native_ufs_flash_open(const char *name, uint32_t *lun, uint64_t *first, uint64_t *blocks)
+    __attribute__((weak_import));
+extern int native_ufs_flash_write(uint32_t lun, uint64_t lba, uint32_t blocks, const void *src)
+    __attribute__((weak_import));
+extern int native_ufs_flash_sync(void)
+    __attribute__((weak_import));
+extern void native_ufs_flash_close(void)
+    __attribute__((weak_import));
+/* BootLog's persistent window: set by the writer once sheng-log opened it. */
+extern volatile uint64_t boot_log_first_lba
+    __attribute__((weak_import));
 /* IOKit side: Macos27Services.cpp owns the registry plane. */
 extern void tb710fu_ioreg_dump(const char *filter)
     __attribute__((weak_import));
@@ -115,7 +131,8 @@ static char gRxLine[192];
 static char gRxArg[160];
 static unsigned gRxLen;
 /* Pending verb: 1=edl, 2=reboot, 3=bootloader, 4=recovery, 5=ps,
- * 6=help, 7=ls, 8=cat, 9=stat, 10=ioreg, 11=disp, 12=frame, 13=gpu. */
+ * 6=help, 7=ls, 8=cat, 9=stat, 10=ioreg, 11=disp, 12=frame, 13=gpu,
+ * 14=bl, 15=input, 16=logdump, 17=flash. */
 static unsigned gPendingCmd;
 
 static const char *gStage;
@@ -154,18 +171,38 @@ static void cdc_lane_op(void *context, const char *label)
     (void)label;
 }
 
-/* CDC can carry its own diagnostics even if the ordinary console is blocked. */
-static void cdc_log(const char *format, ...) __printflike(1, 2);
-static void cdc_log(const char *format, ...)
+/* CDC can carry its own diagnostics even if the ordinary console is blocked.
+ * logdump streams raw bytes through the same tap; while it runs, the ordinary
+ * producers are muted so a display or checkpoint line cannot land inside the
+ * dump. cdc_log_force emits the dump's own text frames. */
+static volatile unsigned gLogDumpMuted;
+
+static void cdc_log_v(int force, const char *format, va_list args)
 {
+    if (!force && gLogDumpMuted) return;
     char text[192];
-    va_list args;
-    va_start(args, format);
     int length = vsnprintf(text, sizeof(text), format, args);
-    va_end(args);
     if (length <= 0) return;
     size_t count = (size_t)length < sizeof(text) ? (size_t)length : sizeof(text) - 1u;
     tb710fu_cdc_log_tap_append(text, count);
+}
+
+static void cdc_log(const char *format, ...) __printflike(1, 2);
+static void cdc_log(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    cdc_log_v(0, format, args);
+    va_end(args);
+}
+
+static void cdc_log_force(const char *format, ...) __printflike(1, 2);
+static void cdc_log_force(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    cdc_log_v(1, format, args);
+    va_end(args);
 }
 
 static void cdc_mark(const char *stage)
@@ -706,7 +743,7 @@ static unsigned cdc_verb(const char *verb)
     static const char *const names[] = {
         NULL, "edl", "reboot", "bootloader", "recovery", "ps",
         "help", "ls", "cat", "stat", "ioreg", "disp", "frame", "gpu",
-        "bl", "input"
+        "bl", "input", "logdump", "flash"
     };
     for (unsigned id = 1u; id < sizeof(names) / sizeof(names[0]); ++id) {
         const char *name = names[id];
@@ -749,10 +786,345 @@ static void cdc_dispatch_line(void)
     gPendingCmd = cmd;
 }
 
+/* ---- Recovery data path: logdump (bulk IN) and flash (bulk OUT) -----------------
+ *
+ * logdump appends the raw 32 MiB SHLOG001 window to the existing CDC log ring in
+ * 4 KiB pieces and polls until the bulk IN side has drained them, so the ring
+ * never drops a byte. The host reads the announced byte count verbatim and
+ * verifies the CRC32 printed in the trailer.
+ *
+ * flash switches the bulk OUT callback from line editing to a byte ring. The
+ * worker drains 4 KiB blocks into a 64 KiB chunk and issues one FUA WRITE(10)
+ * per chunk, then reads the partition back and compares its CRC32. The write
+ * window is opened by ShengUfs only for the GPT entries vendor_boot_a and
+ * vbmeta_a on the boot LUN; no other range is reachable from this verb.
+ * Both buffers are allocated per command and freed before returning, which
+ * keeps the KEXT's static __DATA at its fileset budget. */
+#define TB710FU_LOGDUMP_BLOCKS 8192u
+#define TB710FU_FLASH_RING_BYTES (64u * 1024u)
+#define TB710FU_FLASH_CHUNK_BLOCKS 16u
+#define TB710FU_FLASH_RING_MASK (TB710FU_FLASH_RING_BYTES - 1u)
+
+static volatile unsigned gFlashActive;
+static volatile unsigned gFlashDiscard;
+static volatile unsigned gFlashError;
+static uint8_t *gFlashRing;
+static unsigned gFlashHead, gFlashTail;
+static uint8_t *gFlashChunk;
+static uint64_t gFlashTotal, gFlashConsumed, gFlashReceived;
+static uint32_t gFlashCrcExpect, gFlashCrc;
+static uint32_t gFlashLun;
+static uint64_t gFlashFirst;
+
+static unsigned flash_ring_pending(void)
+{
+    return gFlashHead - gFlashTail;
+}
+
+static void flash_ring_put(const uint8_t *src, unsigned length)
+{
+    if (length > TB710FU_FLASH_RING_BYTES - flash_ring_pending()) {
+        gFlashError = 1u;
+        return;
+    }
+    for (unsigned i = 0; i < length; ++i) {
+        gFlashRing[gFlashHead++ & TB710FU_FLASH_RING_MASK] = src[i];
+    }
+}
+
+static void flash_ring_get(uint8_t *dst, unsigned length)
+{
+    for (unsigned i = 0; i < length; ++i) {
+        dst[i] = gFlashRing[gFlashTail++ & TB710FU_FLASH_RING_MASK];
+    }
+}
+
+/* Standard reflected CRC32 (zlib polynomial). The initial value is 0xFFFFFFFF
+ * and the caller inverts the result, matching Python's zlib.crc32(). */
+static uint32_t cdc_crc32_update(uint32_t crc, const uint8_t *data, size_t length)
+{
+    for (size_t i = 0; i < length; ++i) {
+        crc ^= data[i];
+        for (unsigned bit = 0; bit < 8; ++bit) {
+            crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+        }
+    }
+    return crc;
+}
+
+static void cdc_skip_spaces(const char **text)
+{
+    while (**text == ' ') ++(*text);
+}
+
+static int cdc_parse_uint(const char **text, uint32_t *value)
+{
+    cdc_skip_spaces(text);
+    if (**text < '0' || **text > '9') return 0;
+    uint64_t result = 0;
+    while (**text >= '0' && **text <= '9') {
+        result = result * 10u + (unsigned)(**text - '0');
+        if (result > 0xffffffffull) return 0;
+        ++(*text);
+    }
+    *value = (uint32_t)result;
+    return 1;
+}
+
+static int cdc_parse_hex32(const char **text, uint32_t *value)
+{
+    cdc_skip_spaces(text);
+    uint32_t result = 0;
+    unsigned digits = 0;
+    for (;;) {
+        const char c = **text;
+        unsigned digit;
+        if (c >= '0' && c <= '9') digit = (unsigned)(c - '0');
+        else if (c >= 'a' && c <= 'f') digit = (unsigned)(c - 'a') + 10u;
+        else if (c >= 'A' && c <= 'F') digit = (unsigned)(c - 'A') + 10u;
+        else break;
+        result = (result << 4) | digit;
+        ++(*text);
+        if (++digits == 8u) break;
+    }
+    if (digits == 0u) return 0;
+    cdc_skip_spaces(text);
+    *value = result;
+    return 1;
+}
+
+/* Wait until the bulk IN ring has no more than `below` bytes queued. The pump
+ * call is what actually moves bytes to the host; the deadline only protects the
+ * worker from a host that stopped reading. */
+static int cdc_wait_tx(unsigned below)
+{
+    uint64_t deadline = 0;
+    clock_interval_to_deadline(10000u, NSEC_PER_MSEC, &deadline);
+    while (tb710fu_cdc_log_tap_pending() > below) {
+        if (!gCdc.controller.running || gCdc.controller.failed) return 0;
+        tb710fu_dwc3_poll(&gCdc.controller);
+        if (mach_absolute_time() >= deadline) return 0;
+        cdc_delay(NULL, 50u);
+    }
+    return 1;
+}
+
+static void cdc_logdump(void)
+{
+    uint32_t blocks = TB710FU_LOGDUMP_BLOCKS;
+    const char *arg = gRxArg;
+    if (*arg != '\0') {
+        if (!cdc_parse_uint(&arg, &blocks) || blocks == 0u || blocks > TB710FU_LOGDUMP_BLOCKS) {
+            cdc_log("TB710FU LOGDUMP: blocks must be 1..%u\n", TB710FU_LOGDUMP_BLOCKS);
+            return;
+        }
+        cdc_skip_spaces(&arg);
+        if (*arg != '\0') {
+            cdc_log("TB710FU LOGDUMP: blocks must be 1..%u\n", TB710FU_LOGDUMP_BLOCKS);
+            return;
+        }
+    }
+    if (!&native_ufs_part_read || !&boot_log_first_lba || boot_log_first_lba == 0) {
+        cdc_log("TB710FU LOGDUMP: unavailable (ufs=%u lba=%llu)\n",
+                &native_ufs_part_read ? 1u : 0u,
+                &boot_log_first_lba ? (unsigned long long)boot_log_first_lba : 0ull);
+        return;
+    }
+    uint8_t *buffer = IOMallocAligned(64u * 1024u, 4096u);
+    if (buffer == NULL) {
+        cdc_log("TB710FU LOGDUMP: buffer allocation failed\n");
+        return;
+    }
+    /* No ordinary cdc_log line may land inside the raw byte stream. */
+    gLogDumpMuted = 1u;
+    const uint64_t first = boot_log_first_lba;
+    const uint64_t dropped_before = tb710fu_cdc_log_tap_dropped();
+    uint32_t crc = 0xFFFFFFFFu;
+    int ok = 1;
+    cdc_log_force("TB710FU LOGDUMP: begin bytes=%u\n", blocks * 4096u);
+    for (uint32_t offset = 0; ok && offset < blocks; offset += 16u) {
+        const uint32_t count = (blocks - offset) > 16u ? 16u : (blocks - offset);
+        if (!native_ufs_part_read(0, first + offset, count, buffer)) {
+            ok = 0;
+            break;
+        }
+        for (uint32_t block = 0; block < count; ++block) {
+            const uint8_t *data = buffer + (size_t)block * 4096u;
+            crc = cdc_crc32_update(crc, data, 4096u);
+            tb710fu_cdc_log_tap_append((const char *)data, 4096u);
+            if (!cdc_wait_tx(8192u)) {
+                ok = 0;
+                break;
+            }
+        }
+    }
+    if (ok && !cdc_wait_tx(0)) ok = 0;
+    if (!ok) {
+        cdc_log_force("TB710FU LOGDUMP: fail\n");
+    } else {
+        const uint64_t dropped = tb710fu_cdc_log_tap_dropped() - dropped_before;
+        cdc_log_force("TB710FU LOGDUMP: end bytes=%u crc=%08x dropped=%llu\n",
+                      blocks * 4096u, (unsigned)(~crc), (unsigned long long)dropped);
+    }
+    gLogDumpMuted = 0u;
+    IOFreeAligned(buffer, 64u * 1024u);
+}
+
+static void cdc_flash(void)
+{
+    char name[24];
+    const char *arg = gRxArg;
+    unsigned name_length = 0;
+    while (*arg != '\0' && *arg != ' ' && name_length + 1u < sizeof(name)) {
+        name[name_length++] = *arg++;
+    }
+    name[name_length] = '\0';
+    uint32_t bytes = 0, expect = 0;
+    if (name_length == 0u || !cdc_parse_uint(&arg, &bytes) || !cdc_parse_hex32(&arg, &expect) ||
+        *arg != '\0') {
+        cdc_log("TB710FU FLASH: usage flash <vendor_boot_a|vbmeta_a> <bytes> <crc32>\n");
+        return;
+    }
+    if (!&native_ufs_flash_open || !&native_ufs_flash_write || !&native_ufs_flash_sync ||
+        !&native_ufs_flash_close) {
+        cdc_log("TB710FU FLASH: unavailable\n");
+        return;
+    }
+    uint32_t lun = 0;
+    uint64_t first = 0, blocks = 0;
+    if (!native_ufs_flash_open(name, &lun, &first, &blocks)) {
+        cdc_log("TB710FU FLASH: open %s failed\n", name);
+        return;
+    }
+    if ((uint64_t)bytes != blocks * 4096ull) {
+        cdc_log("TB710FU FLASH: size %u != partition %llu\n",
+                bytes, (unsigned long long)(blocks * 4096ull));
+        native_ufs_flash_close();
+        return;
+    }
+    uint8_t *ring = IOMallocAligned(TB710FU_FLASH_RING_BYTES, 4096u);
+    uint8_t *chunk = IOMallocAligned(64u * 1024u, 4096u);
+    if (ring == NULL || chunk == NULL) {
+        cdc_log("TB710FU FLASH: buffer allocation failed\n");
+        if (ring) IOFreeAligned(ring, TB710FU_FLASH_RING_BYTES);
+        if (chunk) IOFreeAligned(chunk, 64u * 1024u);
+        native_ufs_flash_close();
+        return;
+    }
+    gFlashRing = ring;
+    gFlashChunk = chunk;
+    gFlashHead = gFlashTail = 0u;
+    gFlashError = 0u;
+    gFlashDiscard = 0u;
+    gFlashReceived = 0u;
+    gFlashLun = lun;
+    gFlashFirst = first;
+    gFlashTotal = bytes;
+    gFlashConsumed = 0u;
+    gFlashCrc = 0xFFFFFFFFu;
+    gFlashCrcExpect = expect;
+    cdc_log("TB710FU FLASH: ready name=%s bytes=%u crc=%08x lun=%u lba=%llu blocks=%llu\n",
+            name, bytes, expect, lun, (unsigned long long)first, (unsigned long long)blocks);
+    gFlashActive = 1u;
+
+    uint64_t written = 0, last_consumed = 0;
+    unsigned chunk_blocks = 0;
+    uint64_t deadline = 0;
+    clock_interval_to_deadline(30000u, NSEC_PER_MSEC, &deadline);
+    int ok = 1;
+    while (gFlashConsumed < gFlashTotal) {
+        tb710fu_dwc3_poll(&gCdc.controller);
+        if (gFlashError || !gCdc.controller.running || gCdc.controller.failed) {
+            ok = 0;
+            break;
+        }
+        while (chunk_blocks < TB710FU_FLASH_CHUNK_BLOCKS && flash_ring_pending() >= 4096u) {
+            flash_ring_get(chunk + (size_t)chunk_blocks * 4096u, 4096u);
+            gFlashCrc = cdc_crc32_update(gFlashCrc, chunk + (size_t)chunk_blocks * 4096u, 4096u);
+            gFlashConsumed += 4096u;
+            ++chunk_blocks;
+        }
+        if (chunk_blocks == TB710FU_FLASH_CHUNK_BLOCKS) {
+            if (!native_ufs_flash_write(gFlashLun, gFlashFirst + written, chunk_blocks, chunk)) {
+                ok = 0;
+                break;
+            }
+            written += chunk_blocks;
+            chunk_blocks = 0u;
+        }
+        if (gFlashConsumed != last_consumed) {
+            last_consumed = gFlashConsumed;
+            clock_interval_to_deadline(30000u, NSEC_PER_MSEC, &deadline);
+        }
+        if (mach_absolute_time() >= deadline) {
+            ok = 0;
+            break;
+        }
+        cdc_delay(NULL, 20u);
+    }
+    if (ok && chunk_blocks != 0u) {
+        if (!native_ufs_flash_write(gFlashLun, gFlashFirst + written, chunk_blocks, chunk)) {
+            ok = 0;
+        } else {
+            written += chunk_blocks;
+        }
+    }
+    if (ok && !native_ufs_flash_sync()) ok = 0;
+    if (!ok) {
+        /* The host is still writing the rest of the image. Keep the bulk OUT
+         * callback in discard mode until it has sent the announced bytes (or
+         * stops), so binary payload can never be parsed as shell verbs. */
+        gFlashDiscard = 1u;
+        uint64_t drain_deadline = 0;
+        clock_interval_to_deadline(60000u, NSEC_PER_MSEC, &drain_deadline);
+        while (gFlashReceived < gFlashTotal && mach_absolute_time() < drain_deadline &&
+               gCdc.controller.running && !gCdc.controller.failed) {
+            tb710fu_dwc3_poll(&gCdc.controller);
+            cdc_delay(NULL, 20u);
+        }
+        gFlashDiscard = 0u;
+    }
+    gFlashActive = 0u;
+    const uint32_t crc = (uint32_t)~gFlashCrc;
+    if (ok && crc != gFlashCrcExpect) ok = 0;
+
+    uint32_t readback = 0xFFFFFFFFu;
+    if (ok) {
+        for (uint64_t offset = 0; offset < blocks; offset += 16u) {
+            const uint32_t count = (blocks - offset) > 16u ? 16u : (uint32_t)(blocks - offset);
+            if (!native_ufs_part_read(gFlashLun, gFlashFirst + offset, count, chunk)) {
+                ok = 0;
+                break;
+            }
+            readback = cdc_crc32_update(readback, chunk, (size_t)count * 4096u);
+        }
+        readback = (uint32_t)~readback;
+        if (ok && readback != gFlashCrcExpect) ok = 0;
+    }
+    if (ok) {
+        cdc_log("TB710FU FLASH: ok name=%s bytes=%u crc=%08x readback=%08x\n",
+                name, bytes, crc, readback);
+    } else {
+        cdc_log("TB710FU FLASH: fail name=%s bytes=%u wrote=%llu crc=%08x expect=%08x error=%u\n",
+                name, bytes, (unsigned long long)(written * 4096ull), crc, expect,
+                (unsigned)gFlashError);
+    }
+    native_ufs_flash_close();
+    IOFreeAligned(ring, TB710FU_FLASH_RING_BYTES);
+    IOFreeAligned(chunk, 64u * 1024u);
+    gFlashRing = NULL;
+    gFlashChunk = NULL;
+}
+
 static void cdc_on_rx(void *context, const uint8_t *bytes, unsigned length)
 {
     (void)context;
     gRxBytes += length;
+    if (gFlashActive) {
+        gFlashReceived += length;
+        if (!gFlashDiscard) flash_ring_put(bytes, length);
+        return;
+    }
     for (unsigned i = 0; i < length; ++i) {
         const char ch = (char)bytes[i];
         if (ch == '\r' || ch == '\n') {
@@ -891,6 +1263,10 @@ static void cdc_shell_help(void)
     cdc_log("TB710FU SHELL:   gpu             GPU submission and completion counters\n");
     cdc_log("TB710FU SHELL:   bl [off|on|N]   SY7758 backlight status or control\n");
     cdc_log("TB710FU SHELL:   input           Touchscreen and PMIC keys status\n");
+    cdc_log("TB710FU SHELL:   logdump [N]     raw SHLOG001 window over bulk IN (default 8192 blocks)\n");
+    cdc_log("TB710FU SHELL:   flash <name> <bytes> <crc32>\n");
+    cdc_log("TB710FU SHELL:                   receive raw image over bulk OUT and write GPT partition\n");
+    cdc_log("TB710FU SHELL:                   name = vendor_boot_a | vbmeta_a; bytes must equal the partition\n");
     cdc_log("TB710FU SHELL:   edl             3 s hands-free EDL reset\n");
     cdc_log("TB710FU SHELL:   reboot          PSCI SYSTEM_RESET\n");
     cdc_log("TB710FU SHELL:   bootloader      reboot into the bootloader\n");
@@ -921,6 +1297,14 @@ static void cdc_exec_pending_cmd(void)
         return;
     } else if (cmd == 6u) {
         cdc_shell_help();
+        return;
+    } else if (cmd == 16u) {
+        cdc_log("TB710FU CDC: cmd=logdump\n");
+        cdc_logdump();
+        return;
+    } else if (cmd == 17u) {
+        cdc_log("TB710FU CDC: cmd=flash\n");
+        cdc_flash();
         return;
     } else if (cmd == 11u) {
         /* pl52: one compact GopDisplay summary - clients, frames, transfers,
